@@ -1,0 +1,143 @@
+﻿@{
+    var title = ViewData["Title"] as string ?? "RentCar";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>@title - RentCar</title>
+
+    <!-- Carola Theme CSS -->
+    <link href="~/Assets/carola/assets/css/bootstrap.css" rel="stylesheet">    
+    <link href="~/Assets/carola/assets/css/fontawesome-all.css" rel="stylesheet">  
+    <link href="~/Assets/carola/assets/css/iconfont.css" rel="stylesheet">  
+    <link href="~/Assets/carola/assets/css/owl.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/global.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/jquery.fancybox.min.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/elements-css/header.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/elements-css/footer.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/elements-css/booking-form.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/language-switcher/polyglot-language-switcher.css" rel="stylesheet" />
+    <link href="~/Assets/carola/assets/css/daterangepicker.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/jquery-ui.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/style.css" rel="stylesheet">
+    <link href="~/Assets/carola/assets/css/responsive.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/responsive-fixes.css" />
+
+    <!-- Fav Icon -->
+    <link rel="shortcut icon" href="~/Assets/carola/assets/images/favicon.png" type="image/x-icon">
+    <link rel="icon" href="~/Assets/carola/assets/images/favicon.png" type="image/x-icon">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <link href="~/css/theme-overrides.css" rel="stylesheet">
+
+    @RenderSection("styles", required: false)
+</head>
+
+<body class="boxed_wrapper">
+    <!-- preloader -->
+    <div class="loader-wrap">
+        <div class="preloader">
+            <div class="preloader-close">x</div>
+            <div id="handle-preloader" class="handle-preloader">
+                <div class="animation-preloader">
+                    <div class="spinner"></div>
+                    <div class="txt-loading">
+                        <span data-text-preloader="R" class="letters-loading">R</span>
+                        <span data-text-preloader="e" class="letters-loading">e</span>
+                        <span data-text-preloader="n" class="letters-loading">n</span>
+                        <span data-text-preloader="t" class="letters-loading">t</span>
+                        <span data-text-preloader="C" class="letters-loading">C</span>
+                        <span data-text-preloader="a" class="letters-loading">a</span>
+                        <span data-text-preloader="r" class="letters-loading">r</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Search Popup-->
+    <div id="search-popup" class="search-popup">
+        <div class="popup-inner">
+            <div class="container">
+                <div class="upper-box">
+                    <figure class="logo-box"><a asp-area="Web" asp-controller="Home" asp-action="Index"><img src="~/Assets/carola/assets/images/logo.png" alt=""></a></figure>
+                    <div class="close-search"><span class="fa-solid fa-xmark"></span></div>
+                </div>
+            </div>
+            <div class="overlay-layer"></div>
+            <div class="container">
+                <div class="search-form">
+                    <form method="get" asp-area="Web" asp-controller="Cars" asp-action="Index">
+                        <div class="form-group">
+                            <fieldset>
+                                <input type="search" class="form-control" name="city" value="" placeholder="Şehir ara...">
+                                <button type="submit"><i class="icon-50"></i></button>
+                            </fieldset>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--End Search Popup-->
+
+    <header>
+        @await Html.PartialAsync("_Navbar")
+    </header>
+
+    <main>
+        @if (TempData["success"] is string s)
+        {
+            <div class="alert alert-success">@s</div>
+        }
+        @if (TempData["error"] is string e)
+        {
+            <div class="alert alert-danger">@e</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer>
+        @await Html.PartialAsync("_Footer")
+    </footer>
+
+    <!-- Carola Theme JS (existing files) -->
+    <script src="~/Assets/carola/assets/js/jquery-3.7.1.min.js"></script>
+    <script src="~/Assets/carola/assets/js/jquery-ui.js"></script>
+    <script src="~/Assets/carola/assets/js/moment.min.js"></script>
+    <script src="~/Assets/carola/assets/js/daterangepicker.min.js"></script>
+    <script src="~/Assets/carola/assets/js/bootstrap.min.js"></script>
+    <script src="~/Assets/carola/assets/js/popper.min.js"></script>
+    <script src="~/Assets/carola/assets/js/select2.min.js"></script>
+    <script src="~/Assets/carola/assets/js/jquery.nice-select.min.js"></script>
+    <script src="~/Assets/carola/assets/js/jquery.fancybox.js"></script>
+    <script src="~/Assets/carola/assets/js/appear.js"></script>
+    <script src="~/Assets/carola/assets/js/wow.js"></script>
+    <script src="~/Assets/carola/assets/js/owl.js"></script>
+    <script src="~/Assets/carola/assets/js/validation.js"></script>
+    <script src="~/Assets/carola/assets/language-switcher/jquery.polyglot.language.switcher.js"></script>
+    <script src="~/Assets/carola/assets/js/main.js"></script>
+    <script src="~/Assets/carola/assets/js/booking-form.js"></script>
+
+    @await Html.PartialAsync("~/Areas/Web/Views/Shared/_AuthModals.cshtml")
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    /* Varsayılan Car siyah */
+    .rc-logo-car {
+        color: #111;
+    }
+
+    /* Footer içindeyse Car beyaz olsun */
+    footer .rc-logo-car {
+        color: #fff;
+    }</style>

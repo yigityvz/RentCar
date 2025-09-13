@@ -1,0 +1,357 @@
+@{
+    ViewData["Title"] = "Satış Raporları";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">Satış Raporları</h4>
+                <div class="box-controls pull-right">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-primary" onclick="exportReport('pdf')">
+                            <i class="fa fa-file-pdf-o"></i> PDF
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="exportReport('excel')">
+                            <i class="fa fa-file-excel-o"></i> Excel
+                        </button>
+                        <button type="button" class="btn btn-outline-info" onclick="exportReport('csv')">
+                            <i class="fa fa-file-text-o"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="box-body">
+                <!-- Filtreler -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Başlangıç Tarihi</label>
+                        <input type="date" class="form-control" id="startDate" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Bitiş Tarihi</label>
+                        <input type="date" class="form-control" id="endDate" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Şube</label>
+                        <select class="form-select" id="branchFilter">
+                            <option value="">Tüm Şubeler</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-primary w-100" onclick="generateReport()">
+                            <i class="fa fa-search"></i> Rapor Oluştur
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Özet Kartları -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-primary mb-2">
+                                    <i class="fa fa-money fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="totalRevenue">₺0</h3>
+                                <p class="text-mute mb-0">Toplam Satış</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-success mb-2">
+                                    <i class="fa fa-calendar-check-o fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="totalReservations">0</h3>
+                                <p class="text-mute mb-0">Toplam Rezervasyon</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-info mb-2">
+                                    <i class="fa fa-users fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="newCustomers">0</h3>
+                                <p class="text-mute mb-0">Yeni Müşteri</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-warning mb-2">
+                                    <i class="fa fa-line-chart fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="averageRevenue">₺0</h3>
+                                <p class="text-mute mb-0">Ortalama Satış</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafikler -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Aylık Satış Trendi</h4>
+                            </div>
+                            <div class="box-body">
+                                <div id="monthlySalesChart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Şube Bazında Satış</h4>
+                            </div>
+                            <div class="box-body">
+                                <div id="branchSalesChart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detay Tablosu -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Detaylı Satış Raporu</h4>
+                            </div>
+                            <div class="box-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="salesTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Tarih</th>
+                                                <th>Müşteri</th>
+                                                <th>Araç</th>
+                                                <th>Şube</th>
+                                                <th>Süre</th>
+                                                <th>Tutar</th>
+                                                <th>Durum</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="salesTableBody">
+                                            <tr>
+                                                <td colspan="7" class="text-center text-muted py-4">
+                                                    <i class="fa fa-chart-line fa-2x mb-2"></i>
+                                                    <br>Rapor oluşturmak için tarih aralığı seçin ve "Rapor Oluştur" butonuna tıklayın
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // Varsayılan tarihleri ayarla
+            const today = new Date();
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+            
+            document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            
+            // Şube listesini yükle
+            loadBranches();
+            
+            // İlk raporu otomatik oluştur
+            generateReport();
+        });
+
+        function loadBranches() {
+            $.ajax({
+                url: '/Admin/Reports/GetBranches',
+                type: 'GET',
+                success: function(branches) {
+                    const branchSelect = document.getElementById('branchFilter');
+                    branchSelect.innerHTML = '<option value="">Tüm Şubeler</option>';
+                    
+                    branches.forEach(function(branch) {
+                        const option = document.createElement('option');
+                        option.value = branch.id;
+                        option.textContent = branch.name;
+                        branchSelect.appendChild(option);
+                    });
+                },
+                error: function() {
+                    console.error('Şube listesi yüklenemedi');
+                }
+            });
+        }
+
+        function generateCharts(data) {
+            // Aylık satış trendi grafiği
+            var monthlyOptions = {
+                series: [{
+                    name: 'Satış',
+                    data: data.monthlyData.revenue
+                }],
+                chart: {
+                    height: 400,
+                    type: 'line',
+                    toolbar: {
+                        show: false
+                    }
+                },
+                colors: ['#3b82f6'],
+                stroke: {
+                    curve: 'smooth',
+                    width: 3
+                },
+                xaxis: {
+                    categories: data.monthlyData.months
+                },
+                yaxis: {
+                    title: {
+                        text: 'Satış Tutarı (₺)'
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return "₺" + val.toLocaleString()
+                        }
+                    }
+                }
+            };
+
+            var monthlyChart = new ApexCharts(document.querySelector("#monthlySalesChart"), monthlyOptions);
+            monthlyChart.render();
+
+            // Şube bazında satış grafiği
+            var branchOptions = {
+                series: data.branchData.map(b => b.revenue),
+                chart: {
+                    width: '100%',
+                    type: 'pie',
+                    height: 400
+                },
+                labels: data.branchData.map(b => b.branch),
+                colors: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'],
+                legend: {
+                    position: 'bottom'
+                }
+            };
+
+            var branchChart = new ApexCharts(document.querySelector("#branchSalesChart"), branchOptions);
+            branchChart.render();
+        }
+
+        function generateReport() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const branch = document.getElementById('branchFilter').value;
+
+            if (!startDate || !endDate) {
+                alert('Lütfen başlangıç ve bitiş tarihlerini seçin');
+                return;
+            }
+
+            // Loading göster
+            showLoading();
+
+            // API çağrısı
+            $.ajax({
+                url: '/Admin/Reports/GetSalesData',
+                type: 'GET',
+                data: {
+                    startDate: startDate,
+                    endDate: endDate,
+                    branchId: branch || null
+                },
+                success: function(data) {
+                    // Özet kartlarını güncelle
+                    updateSummaryCards(data.summary);
+                    
+                    // Grafikleri güncelle
+                    generateCharts(data);
+                    
+                    // Detay tablosunu güncelle
+                    updateSalesTable(data.detailedData);
+                    
+                    hideLoading();
+                },
+                error: function() {
+                    alert('Rapor oluşturulurken bir hata oluştu');
+                    hideLoading();
+                }
+            });
+        }
+
+        function updateSummaryCards(summary) {
+            document.getElementById('totalRevenue').textContent = '₺' + summary.totalRevenue.toLocaleString();
+            document.getElementById('totalReservations').textContent = summary.totalReservations;
+            document.getElementById('newCustomers').textContent = summary.newCustomers;
+            document.getElementById('averageRevenue').textContent = '₺' + Math.round(summary.averageRevenue).toLocaleString();
+        }
+
+        function updateSalesTable(salesData) {
+            const tbody = document.getElementById('salesTableBody');
+            
+            if (salesData && salesData.length > 0) {
+                tbody.innerHTML = '';
+                
+                salesData.forEach(function(sale) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${sale.date}</td>
+                        <td>${sale.customer}</td>
+                        <td>${sale.vehicle}</td>
+                        <td>${sale.branch}</td>
+                        <td>${sale.duration}</td>
+                        <td>₺${sale.amount.toLocaleString()}</td>
+                        <td><span class="badge badge-success">${sale.status}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fa fa-inbox fa-2x mb-2"></i>
+                            <br>Seçilen tarih aralığında satış verisi bulunamadı
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showLoading() {
+            // Loading göstergesi ekle
+            const loadingHtml = `
+                <div class="text-center py-4">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary mb-2"></i>
+                    <br>Rapor yükleniyor...
+                </div>
+            `;
+            
+            document.getElementById('salesTableBody').innerHTML = loadingHtml;
+        }
+
+        function hideLoading() {
+            // Loading göstergesi kaldır
+        }
+
+        function exportReport(format) {
+            alert(`${format.toUpperCase()} formatında rapor indiriliyor...`);
+            // Burada export işlemi yapılacak
+        }
+    </script>
+}

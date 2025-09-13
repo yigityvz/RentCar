@@ -1,0 +1,43 @@
+﻿/* responsive-fixes.css - genel küçük düzenlemeler */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.container, .container-fluid, .content-wrapper {
+    padding-left: clamp(12px, 3vw, 24px);
+    padding-right: clamp(12px, 3vw, 24px);
+}
+
+/* responsive grid yardımcı sınıfı */
+.grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: clamp(12px, 2vw, 24px);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.navbar, .subnavbar {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .hide-sm {
+        display: none !important;
+    }
+
+    .stack-sm {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 10px 14px;
+        font-size: 0.95rem;
+    }
+}

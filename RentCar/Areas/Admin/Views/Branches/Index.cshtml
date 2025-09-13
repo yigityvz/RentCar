@@ -1,0 +1,130 @@
+﻿@model IEnumerable<RentCar.Web.Domain.Branch>
+
+@{
+    ViewData["Title"] = "Şubeler";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">Şube Listesi</h4>
+                <div class="box-controls pull-right">
+                    <a asp-action="Create" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-2"></i>Yeni Şube
+                    </a>
+                </div>
+            </div>
+            <div class="box-body">
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-building fa-4x text-muted mb-3"></i>
+                        <h4>Henüz şube bulunmuyor!</h4>
+                        <p class="text-muted">İlk şubeyi eklemek için "Yeni Şube" butonuna tıklayın.</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>İlk Şubeyi Ekle
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Şube Adı</th>
+                                    <th>Şehir</th>
+                                    <th>Adres</th>
+                                    <th>Durum</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var branch in Model)
+                                {
+                                    <tr>
+                                        <td>@branch.Id</td>
+                                        <td>
+                                            <strong>@branch.Name</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-info">@branch.City</span>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(branch.Address))
+                                            {
+                                                <small class="text-muted">@branch.Address</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Adres girilmemiş</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (branch.IsActive)
+                                            {
+                                                <span class="badge badge-success">Aktif</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-secondary">Pasif</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a asp-action="Edit" asp-route-id="@branch.Id" class="btn btn-info btn-sm">
+                                                    <i class="fas fa-edit"></i> Düzenle
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                        onclick="deleteBranch(@branch.Id, '@branch.Name')">
+                                                    <i class="fas fa-trash"></i> Sil
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Şube Silme Onayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu şubeyi silmek istediğinizden emin misiniz?</p>
+                <p><strong id="branchNameToDelete"></strong></p>
+                <p class="text-danger"><small>Bu işlem geri alınamaz!</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteBranch(id, name) {
+            document.getElementById('branchNameToDelete').textContent = name;
+            document.getElementById('deleteForm').action = '@Url.Action("Delete", "Branches", new { area = "Admin" })/' + id;
+            
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+    </script>
+}

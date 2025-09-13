@@ -1,0 +1,464 @@
+﻿@model RentCar.Web.Models.ReservationSummaryVm
+@{
+    ViewData["Title"] = "Rezervasyon Özeti";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<!-- Modern Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-check-circle me-3"></i>Rezervasyon Onayı
+                </h1>
+                <p class="lead mb-0">Araç kiralama işleminizi tamamlamak için son adım</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="hero-stats">
+                    <div class="d-inline-block bg-white bg-opacity-25 rounded-pill px-4 py-2 me-3">
+                        <i class="fas fa-calendar-alt me-2"></i>@Model.Days Gün
+                    </div>
+                    <div class="d-inline-block bg-white bg-opacity-25 rounded-pill px-4 py-2">
+                        <i class="fas fa-lira-sign me-2"></i>@Model.Total.ToString("C0", tr)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Sol: Araç Detayları -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <!-- Araç Görseli -->
+                    <div class="vehicle-image-container position-relative">
+                        @if (!string.IsNullOrEmpty(Model.CoverUrl) && Model.CoverUrl != "#")
+                        {
+                            <img src="@Model.CoverUrl" class="w-100" style="height: 300px; object-fit: cover;" alt="@Model.Title" />
+                        }
+                        else
+                        {
+                            <div class="placeholder-image d-flex align-items-center justify-content-center" style="height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <div class="text-center text-white">
+                                    <i class="fas fa-car fa-4x mb-3"></i>
+                                    <h4>@Model.Title</h4>
+                                    <p class="mb-0">@Model.Plate</p>
+                                </div>
+                            </div>
+                        }
+                        
+                        <!-- Araç Bilgi Badge -->
+                        <div class="vehicle-badge position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-primary bg-opacity-90 fs-6 px-3 py-2">
+                                <i class="fas fa-map-marker-alt me-2"></i>@Model.City / @Model.BranchName
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <!-- Araç Başlığı -->
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="vehicle-icon me-3">
+                                <i class="fas fa-car fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="mb-1">@Model.Title</h3>
+                                <p class="text-muted mb-0">Plaka: <strong>@Model.Plate</strong></p>
+                            </div>
+                        </div>
+
+                        <!-- Tarih Bilgileri -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="date-card pickup-date text-center p-3 rounded-3 border border-success border-opacity-25 bg-success bg-opacity-10">
+                                    <div class="date-icon mb-2">
+                                        <i class="fas fa-calendar-plus fa-2x text-success"></i>
+                                    </div>
+                                    <div class="date-label text-success fw-semibold mb-1">Alış Tarihi</div>
+                                    <div class="date-value fw-bold">@Model.Start.ToString("dd MMM yyyy", tr)</div>
+                                    <div class="date-time text-muted">@Model.Start.ToString("HH:mm")</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="date-card return-date text-center p-3 rounded-3 border border-danger border-opacity-25 bg-danger bg-opacity-10">
+                                    <div class="date-icon mb-2">
+                                        <i class="fas fa-calendar-minus fa-2x text-danger"></i>
+                                    </div>
+                                    <div class="date-label text-danger fw-semibold mb-1">Bırakış Tarihi</div>
+                                    <div class="date-value fw-bold">@Model.End.ToString("dd MMM yyyy", tr)</div>
+                                    <div class="date-time text-muted">@Model.End.ToString("HH:mm")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fiyat Detayları -->
+                        <div class="pricing-card bg-light rounded-4 p-4 mb-4">
+                            <h5 class="text-center mb-4">
+                                <i class="fas fa-receipt me-2 text-primary"></i>Fiyat Detayları
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted">Gün Sayısı:</span>
+                                        <span class="fw-bold">@Model.Days gün</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted">Günlük Ücret:</span>
+                                        <span class="fw-bold">@Model.DailyPrice.ToString("C0", tr)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="my-3">
+                            <div class="total-price text-center">
+                                <div class="text-muted small mb-1">TOPLAM TUTAR</div>
+                                <div class="display-6 fw-bold text-primary">@Model.Total.ToString("C0", tr)</div>
+                            </div>
+                        </div>
+
+                        <!-- Rezervasyon Formu -->
+                        <form id="resForm" asp-area="Web" asp-controller="Reservations" asp-action="Confirm" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="vehicleId" value="@Model.VehicleId" />
+
+                            @if (ViewBag.RequireDates == true)
+                            {
+                                <div class="alert alert-warning border-0 rounded-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Lütfen alış ve bırakış tarihlerini seçin.
+                                </div>
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">
+                                            <i class="fas fa-calendar-plus me-2 text-success"></i>Alış Tarihi
+                                        </label>
+                                        <input type="datetime-local" name="start" 
+                                               value="@Model.Start.ToString("yyyy-MM-ddTHH:mm")"
+                                               class="form-control form-control-lg" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">
+                                            <i class="fas fa-calendar-minus me-2 text-danger"></i>Bırakış Tarihi
+                                        </label>
+                                        <input type="datetime-local" name="end" 
+                                               value="@Model.End.ToString("yyyy-MM-ddTHH:mm")"
+                                               class="form-control form-control-lg" required />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="start" value="@Model.Start.ToString("s")" />
+                                <input type="hidden" name="end" value="@Model.End.ToString("s")" />
+                            }
+
+                                                         <!-- Ödeme Butonu -->
+                             <button id="payBtn" type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold fs-5">
+                                 <i class="fas fa-credit-card me-3"></i>Güvenli Ödemeye Geç
+                                 <i class="fas fa-arrow-right ms-2"></i>
+                             </button>
+                        </form>
+
+                        <!-- Hata/Success Mesajları -->
+                        @if (TempData["Error"] is string err)
+                        {
+                            <div class="alert alert-danger border-0 rounded-3 mt-4">
+                                <i class="fas fa-exclamation-circle me-2"></i>@err
+                            </div>
+                        }
+                        @if (TempData["Success"] is string ok)
+                        {
+                            <div class="alert alert-success border-0 rounded-3 mt-4">
+                                <i class="fas fa-check-circle me-2"></i>@ok
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Bilgi Paneli -->
+            <div class="col-lg-4">
+                <!-- Ödeme Bilgisi -->
+                <div class="card border-0 shadow-lg rounded-4 mb-4 bg-gradient-info text-white">
+                    <div class="card-body p-4 text-center">
+                        <div class="payment-icon mb-3">
+                            <i class="fas fa-shield-alt fa-3x text-white"></i>
+                        </div>
+                        <h5 class="mb-3">Güvenli Ödeme</h5>
+                                                 <p class="mb-0 opacity-75">
+                             Bir sonraki adımda <strong>güvenli Iyzico ödeme sistemi</strong>ne yönlendirileceksiniz. 
+                             Bu ekran rezervasyon onay ve özet adımıdır.
+                         </p>
+                    </div>
+                </div>
+
+                <!-- Hızlı Eylemler -->
+                <div class="card border-0 shadow-lg rounded-4">
+                    <div class="card-body p-4">
+                        <h6 class="fw-semibold mb-3">
+                            <i class="fas fa-bolt me-2 text-warning"></i>Hızlı Eylemler
+                        </h6>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-outline-primary rounded-3" 
+                               asp-area="Web" asp-controller="Cars" asp-action="Index"
+                               asp-route-city="@Model.City"
+                               asp-route-start="@Model.Start.ToString("s")"
+                               asp-route-end="@Model.End.ToString("s")">
+                                <i class="fas fa-arrow-left me-2"></i>Listeye Dön
+                            </a>
+                            <button class="btn btn-outline-secondary rounded-3" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Yazdır
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İletişim Bilgisi -->
+                <div class="card border-0 shadow-lg rounded-4 mt-4 bg-light">
+                    <div class="card-body p-4 text-center">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-headset fa-2x text-primary"></i>
+                        </div>
+                        <h6 class="fw-semibold mb-2">7/24 Destek</h6>
+                        <p class="text-muted mb-2">Herhangi bir sorunuz mu var?</p>
+                        <a href="tel:05443304930" class="btn btn-primary btn-sm rounded-pill">
+                            <i class="fas fa-phone me-2"></i>0544 330 49 30
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ödeme Modal -->
+<div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-credit-card me-2"></i>Güvenli Fake Ödeme
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-0" id="payBody">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="text-muted">Ödeme sayfası yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS -->
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .vehicle-image-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .placeholder-image {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .vehicle-badge {
+        z-index: 10;
+    }
+    
+    .date-card {
+        transition: all 0.3s ease;
+    }
+    
+    .date-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .pricing-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .pricing-card .text-muted {
+        color: rgba(255,255,255,0.8) !important;
+    }
+    
+    .total-price {
+        background: rgba(255,255,255,0.2);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .hero-stats .rounded-pill {
+        backdrop-filter: blur(10px);
+    }
+    
+    @@media (max-width: 768px) {
+        .hero-section {
+            text-align: center;
+        }
+        
+        .hero-stats {
+            margin-top: 20px;
+        }
+        
+        .hero-stats .rounded-pill {
+            display: block;
+            margin: 10px auto;
+            width: fit-content;
+        }
+    }
+</style>
+
+<!-- JavaScript -->
+<script>
+    document.getElementById('payBtn').addEventListener('click', async function (e) {
+        e.preventDefault();
+        
+        // Loading state
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>İşleniyor...';
+        btn.disabled = true;
+        
+        try {
+            const form = document.getElementById('resForm');
+            const fd = new FormData(form);
+
+            // Pending rezervasyon oluştur (AJAX)
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: fd,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.ok) {
+                throw new Error(data.error || 'Rezervasyon oluşturulamadı');
+            }
+
+            // Rezervasyon başarılı - başarı mesajı göster
+            const successHtml = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Başarılı!</strong> Rezervasyonunuz oluşturuldu. (ID: ${data.reservationId})
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Başarı mesajını form üstüne ekle
+            const form = document.getElementById('resForm');
+            form.insertAdjacentHTML('beforebegin', successHtml);
+            
+            // Form'u temizle
+            form.reset();
+            
+            // 5 saniye sonra başarı mesajını kaldır ve sayfayı yenile
+            setTimeout(() => {
+                window.location.reload();
+            }, 5000);
+            
+        } catch (error) {
+            console.error('Ödeme hatası:', error);
+            
+            // Daha detaylı hata mesajı
+            let errorMessage = 'Ödeme işlemi sırasında bir hata oluştu.';
+            
+            if (error.message.includes('HTTP 500')) {
+                errorMessage = 'Sunucu hatası. Lütfen daha sonra tekrar deneyin.';
+            } else if (error.message.includes('HTTP 404')) {
+                errorMessage = 'Ödeme sayfası bulunamadı. Lütfen sayfayı yenileyin.';
+            } else if (error.message.includes('HTTP 400')) {
+                errorMessage = 'Geçersiz istek. Lütfen bilgilerinizi kontrol edin.';
+            } else if (error.message.includes('Rezervasyon oluşturulamadı')) {
+                errorMessage = error.message;
+            }
+            
+            // Bootstrap alert ile hata göster
+            const alertHtml = `
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Hata:</strong> ${errorMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Hata mesajını form üstüne ekle
+            const form = document.getElementById('resForm');
+            form.insertAdjacentHTML('beforebegin', alertHtml);
+            
+            // 5 saniye sonra hata mesajını kaldır
+            setTimeout(() => {
+                const alert = document.querySelector('.alert');
+                if (alert) alert.remove();
+            }, 5000);
+            
+        } finally {
+            // Reset button state
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+    
+    // Sayfa yüklendiğinde animasyonlar
+    document.addEventListener('DOMContentLoaded', function() {
+        // Smooth scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Add loading animation to cards
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>

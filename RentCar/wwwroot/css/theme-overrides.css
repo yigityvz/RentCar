@@ -1,0 +1,62 @@
+/* Carola theme overrides for ASP.NET integration */
+
+/* Header & navbar */
+.navbar .navbar-brand img { height: 32px; width: auto; }
+.navbar .nav-link { padding: .5rem .75rem; font-weight: 500; }
+.navbar { box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+.navbar .nav-link:hover, .navbar .nav-link:focus { color: #e43f3f; }
+.navbar .btn-danger { background:#e43f3f; border-color:#e43f3f; }
+
+/* Hide sticky header to avoid duplicate header until we wire up scroll behavior */
+.sticky-header {
+	display: none !important;
+}
+
+/* Topbar adjustments */
+.header-top {
+	padding: 6px 0;
+	font-size: 13px;
+}
+
+.upper-right-info .phone-info h4 {
+	font-size: 16px;
+	margin: 0;
+}
+
+/* Sections spacing */
+.banner-section,
+.features-section,
+.about-section,
+.services-section,
+.contact-section {
+	padding: 40px 0;
+}
+
+/* Hero */
+.hero-section { position: relative; padding: 80px 0; color: #fff; }
+.hero-section::before { content:""; position:absolute; inset:0; background: rgba(0,0,0,.45); }
+.hero-section .container, .hero-section .auto-container { position:relative; z-index:2; }
+.hero-section h1 { font-size: 40px; font-weight: 800; margin-bottom: 8px; }
+.hero-section p { opacity: .9; }
+
+.features-section .feature-block .icon-box {
+	font-size: 24px;
+}
+
+.main-footer .logo img {
+	height: 36px;
+	width: auto;
+}
+
+/* Footer compact spacing */
+.main-footer { background: #111; color:#ddd; }
+.main-footer a { color:#fff; }
+.main-footer .widgets-section { padding: 24px 0; }
+.main-footer .footer-bottom { padding: 10px 0; }
+.main-footer .widget-title { font-size: 16px; margin-bottom: 10px; }
+.main-footer .text, .main-footer li, .main-footer a { font-size: 14px; }
+
+/* Light section alt background */
+.services-section { background: #f7f7f9; }
+
+

@@ -1,0 +1,186 @@
+﻿@* KAYIT OL (yalnızca üye) *@
+<div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title" id="registerLabel">Kayıt Ol</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form asp-area="Web" asp-controller="Account" asp-action="Register" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Ad</label>
+                                <input name="FirstName" class="form-control" placeholder="adınız" required />
+                                <div class="invalid-feedback">Ad gerekli.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Soyad</label>
+                                <input name="LastName" class="form-control" placeholder="soyadınız" required />
+                                <div class="invalid-feedback">Soyad gerekli.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input name="Email" type="email" class="form-control" placeholder="e-posta adresiniz" required />
+                        <div class="invalid-feedback">Geçerli bir e-posta adresi gerekli.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input name="Username" class="form-control" placeholder="kullanıcı adı" required />
+                        <div class="invalid-feedback">Kullanıcı adı gerekli.</div>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Şifre</label>
+                        <input name="Password" type="password" class="form-control" placeholder="şifre" required />
+                        <div class="invalid-feedback">Şifre gerekli.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Kayıt Ol</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* GİRİŞ YAP (switch: müşteri / admin) *@
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginLabel">Giriş Yap</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form asp-area="Web" asp-controller="Account" asp-action="Login" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <!-- Switch -->
+                    <!-- Modern Rol Toggle -->
+                    <div class="role-toggle mb-3" id="roleToggle">
+                        <span class="role-pill active" data-role="user" tabindex="0">Müşteri</span>
+                        <button type="button" class="role-switch" aria-pressed="false" aria-label="Rol değiştir" tabindex="0">
+                            <span class="knob"></span>
+                        </button>
+                        <span class="role-pill" data-role="admin" tabindex="0">Admin</span>
+                        <input type="hidden" name="IsAdmin" id="isAdmin" value="false" />
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input name="Username" class="form-control" placeholder="kullanıcı adı" required />
+                        <div class="invalid-feedback">Kullanıcı adı gerekli.</div>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Şifre</label>
+                        <input name="Password" type="password" class="form-control" placeholder="şifre" required />
+                        <div class="invalid-feedback">Şifre gerekli.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Giriş Yap</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+      // Bu script SECTION içinde DEĞİL; direkt çalışır.
+      const wrap  = document.getElementById('roleToggle');
+      if(!wrap) return;
+
+      const btn   = wrap.querySelector('.role-switch');
+      const pills = wrap.querySelectorAll('.role-pill');
+      const hidden= document.getElementById('isAdmin');
+
+      function setRole(isAdmin){
+        hidden.value = isAdmin ? 'true' : 'false';
+        btn.setAttribute('aria-pressed', isAdmin ? 'true' : 'false');
+        pills.forEach(p => p.classList.toggle('active', p.dataset.role === (isAdmin ? 'admin' : 'user')));
+      }
+
+      // Varsayılan: Müşteri
+      setRole(false);
+
+      // Switch tıklama/klavye
+      btn.addEventListener('click', () => setRole(btn.getAttribute('aria-pressed') !== 'true'));
+      btn.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') btn.click(); });
+
+      // Etiketlere tıklama/klavye
+      pills.forEach(p => {
+        p.addEventListener('click', () => setRole(p.dataset.role === 'admin'));
+        p.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') setRole(p.dataset.role === 'admin'); });
+      });
+    })();
+</script>
+
+<style>
+    .role-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .role-pill {
+        font-weight: 700;
+        color: #6b7280;
+        padding: .35rem .8rem;
+        border-radius: 999px;
+        user-select: none;
+        cursor: pointer;
+        transition: all .15s ease;
+        background: #f3f4f6;
+    }
+
+        .role-pill.active {
+            color: #0f172a;
+            background: #e5e7eb;
+        }
+
+    .role-switch {
+        width: 56px;
+        height: 30px;
+        border-radius: 999px;
+        border: none;
+        outline: none;
+        background: #e5e7eb;
+        position: relative;
+        padding: 0;
+        cursor: pointer;
+        transition: background .18s ease, box-shadow .18s ease;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+    }
+
+        .role-switch .knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,.18);
+            transition: left .18s ease, background .18s ease;
+        }
+
+        .role-switch[aria-pressed="true"] {
+            background: #dbeafe;
+        }
+            /* mavi zemin */
+            .role-switch[aria-pressed="true"] .knob {
+                left: 29px;
+                background: #2563eb;
+            }
+    /* mavi knob */
+</style>

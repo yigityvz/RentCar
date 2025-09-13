@@ -1,0 +1,336 @@
+﻿<header class="site-header glass sticky-top">
+    <nav class="navbar navbar-expand-lg container">
+        <!-- Sol: Logo -->
+        <a href="/" class="navbar-brand rc-logo">
+            <span class="rc-logo-rent">Rent</span><span class="rc-logo-car">Car</span>
+        </a>
+
+        <!-- Hamburger -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü Aç">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menü + Sağ taraf -->
+        <div class="collapse navbar-collapse" id="mainNav">
+            <!-- Orta: menü -->
+            <ul class="navbar-nav mx-lg-auto gap-1 my-2 my-lg-0 main-menu">
+                <li class="nav-item"><a class="nav-link" asp-area="Web" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                <li class="nav-item">
+                    <a asp-area="Web" asp-controller="Cars" asp-action="Index" class="nav-link">Araçlar</a> </li>
+                <li class="nav-item"><a class="nav-link" asp-area="Web" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                <li class="nav-item"><a class="nav-link" asp-area="Web" asp-controller="News" asp-action="Index">Haberler</a></li>
+                <li class="nav-item"><a class="nav-link" asp-area="Web" asp-controller="Home" asp-action="Contact">İletişim</a></li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3 ms-lg-3 mt-2 mt-lg-0 right-box">
+
+                <div class="text-end d-none d-xl-block">
+                    <div class="tiny text-muted lh-1">7/24 Destek</div>
+                    <a href="tel:+905443304930" class="phone">0544 330 49 30</a>
+                </div>
+
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <!-- Kullanıcı dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-light rounded-3 px-3 d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                            <span>@User.Identity!.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li class="dropdown-header small text-muted">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <text>Admin</text>
+                                    ;
+                                }
+                                else
+                                {
+
+                                    <text>Müşteri</text>
+                                    ;
+                                }
+                            </li>
+                            
+                                                         @if (User.IsInRole("Admin"))
+                             {
+                                 <li>
+                                     <a class="dropdown-item admin-panel-btn" href="/admin" target="_blank">
+                                         <i class="bi bi-speedometer2 me-2"></i> 
+                                         <span>Panel</span>
+                                     </a>
+                                 </li>
+                             }
+                             else
+                             {
+                                 <li>
+                                     <a class="dropdown-item" asp-area="Web" asp-controller="Reservations" asp-action="My">
+                                         <i class="bi bi-calendar-check me-2"></i> Rezervasyonlarım
+                                     </a>
+                                 </li>
+                             }
+                             
+                             <li class="dropdown-divider"></li>
+                             
+                             <li>
+                                 <form asp-area="Web" asp-controller="Account" asp-action="Logout" method="post">
+                                     <button type="submit" class="dropdown-item logout-btn">
+                                         <i class="bi bi-box-arrow-right me-2"></i> Çıkış Yap
+                                     </button>
+                                 </form>
+                             </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <!-- Giriş yapılmadıysa -->
+                    <button type="button" class="btn btn-outline-danger px-3" data-bs-toggle="modal" data-bs-target="#registerModal">Kayıt Ol</button>
+                    <button type="button" class="btn btn-admin px-3" data-bs-toggle="modal" data-bs-target="#loginModal">Giriş Yap</button>
+                }
+            </div>
+
+        </div>
+    </nav>
+</header>
+
+<style>
+    :root {
+        --brand: #e11d48; /* ana kırmızı */
+        --brand-dark: #be123c;
+        --ink: #111827; /* koyu metin */
+    }
+
+    .site-header.glass {
+        background: rgba(255,255,255,.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    }
+
+    .site-header {
+        z-index: 1020 !important;
+    }
+
+    /* Modal her şeyin üstünde olsun */
+    .modal-backdrop {
+        z-index: 1080 !important;
+    }
+
+    .modal {
+        z-index: 1090 !important;
+    }
+
+    /* (İsteğe bağlı) Backdrop biraz daha koyu ve blur olsun */
+    .modal-backdrop.show {
+        opacity: .55;
+    }
+
+    /* Logo/marka */
+    .brandword {
+        font-size: 1.4rem;
+        color: var(--ink);
+    }
+
+        .brandword .fw-800 {
+            font-weight: 800;
+        }
+
+        .brandword .accent {
+            color: var(--brand);
+            font-weight: 800;
+        }
+
+    /* Menü: modern link + underline animasyonu */
+    .main-menu .nav-link {
+        position: relative;
+        color: var(--ink);
+        padding: .6rem 1.4rem; /* sağ/sol padding arttı → boşluklar açıldı */
+        border-radius: 8px;
+        font-weight: 400; /* 400 = normal, 300 yaparsan daha ince olur */
+        letter-spacing: 0.3px; /* hafif aralık */
+        transition: background .15s ease, color .15s ease, transform .15s ease;
+    }
+
+        .main-menu .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 8px;
+            height: 2px;
+            background: var(--brand);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .18s ease;
+            border-radius: 2px;
+        }
+
+        .main-menu .nav-link:hover,
+        .main-menu .nav-link:focus {
+            background: rgba(225,29,72,.08);
+            color: var(--ink);
+        }
+
+            .main-menu .nav-link:hover::after {
+                transform: scaleX(1);
+            }
+
+        
+        .main-menu .nav-link.active {
+            color: var(--ink);
+            background: rgba(225,29,72,.10);
+        }
+
+            .main-menu .nav-link.active::after {
+                transform: scaleX(1);
+            }
+
+    /* Sağ taraf */
+    .tiny {
+        font-size: .8rem;
+    }
+
+    .phone {
+        color: #dc2626;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .phone:hover {
+            text-decoration: underline;
+        }
+
+    /* Admin butonu: gradient + hafif cam */
+    .btn-admin {
+        padding: .55rem 1rem;
+        border-radius: 12px;
+        color: #fff;
+        text-decoration: none;
+        background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+        border: 1px solid rgba(0,0,0,.06);
+        box-shadow: 0 8px 20px rgba(225,29,72,.25);
+        transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    }
+
+        .btn-admin:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(225,29,72,.32);
+            filter: brightness(1.02);
+        }
+
+    .rc-logo {
+        font-size: 1.8rem;
+        font-weight: 800;
+        text-decoration: none;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: .1rem;
+    }
+
+    .rc-logo-rent {
+        color: #d62828;
+    }
+   
+    /* Varsayılan Car siyah */
+    .rc-logo-car {
+        color: #111;
+    }
+
+    /* Footer içindeyse Car beyaz olsun */
+    footer .rc-logo-car {
+        color: #fff;
+    }
+    
+         /* Modern Dropdown Menü Stilleri */
+     .dropdown-menu {
+         min-width: 200px;
+         max-width: 250px;
+         border: none;
+         border-radius: 12px;
+         box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+         padding: 8px;
+         margin-top: 8px;
+     }
+     
+     /* Dropdown Header */
+     .dropdown-header {
+         font-size: 0.75rem;
+         font-weight: 600;
+         color: #6b7280;
+         text-transform: uppercase;
+         letter-spacing: 0.5px;
+         padding: 8px 12px;
+         margin-bottom: 4px;
+     }
+     
+     /* Dropdown Item'lar */
+     .dropdown-item {
+         border-radius: 8px;
+         margin: 2px 0;
+         padding: 10px 12px;
+         font-weight: 500;
+         transition: all 0.2s ease;
+         border: none;
+         background: transparent;
+         color: #374151;
+     }
+     
+     .dropdown-item:hover {
+         background: #f3f4f6;
+         color: #111827;
+         transform: translateX(4px);
+     }
+     
+     .dropdown-item:active {
+         background: #e5e7eb;
+         transform: translateX(2px);
+     }
+     
+     /* Admin Panel Butonu */
+     .admin-panel-btn {
+         background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+         color: white !important;
+         font-weight: 600;
+         margin: 4px 0;
+     }
+     
+     .admin-panel-btn:hover {
+         background: linear-gradient(135deg, #1d4ed8, #1e40af);
+         color: white !important;
+         transform: translateX(4px) translateY(-1px);
+         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+     }
+     
+     .admin-panel-btn:active {
+         transform: translateX(2px);
+     }
+     
+     /* Çıkış Butonu */
+     .logout-btn {
+         color: #dc2626 !important;
+         font-weight: 600;
+     }
+     
+     .logout-btn:hover {
+         background: #fef2f2 !important;
+         color: #b91c1c !important;
+     }
+     
+     /* Dropdown Divider */
+     .dropdown-divider {
+         margin: 8px 0;
+         border-color: #e5e7eb;
+         opacity: 0.6;
+     }
+     
+     /* Icon Stilleri */
+     .dropdown-item i {
+         width: 16px;
+         text-align: center;
+         margin-right: 8px;
+     }
+
+</style>

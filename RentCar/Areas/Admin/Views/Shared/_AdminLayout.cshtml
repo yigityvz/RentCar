@@ -1,0 +1,1631 @@
+﻿@{
+    Layout = null;
+    var adminRoot = Url.Content("~/admin");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] ?? "Yönetim") – RentCar</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Vendors Style-->
+    <link rel="stylesheet" href="~/admin/css/vendors_css.css">
+    <!-- Style-->  
+    <link rel="stylesheet" href="~/admin/css/style.css">
+    <link rel="stylesheet" href="~/admin/css/skin_color.css">
+    <link rel="stylesheet" href="~/admin/css/custom.css">
+    
+    <!-- Navbar Center Styles -->
+    <style>
+        .navbar-center {
+            flex: 1;
+            justify-content: center;
+            margin: 0 20px;
+        }
+        
+        .quick-stats {
+            background: rgba(255,255,255,0.15);
+            padding: 12px 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stat-item {
+            min-width: 90px;
+            padding: 0 8px;
+        }
+        
+        .stat-icon {
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .stat-item:hover .stat-icon {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        
+        .stat-label {
+            font-size: 0.7rem;
+            line-height: 1;
+            opacity: 0.8;
+        }
+        
+        .quick-links .btn {
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border-width: 1.5px;
+            font-weight: 500;
+        }
+        
+        .quick-links .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .quick-links .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        
+        .quick-links .btn-outline-success:hover {
+            background-color: #198754;
+            border-color: #198754;
+        }
+        
+        .quick-links .btn-outline-warning:hover {
+            background-color: #fd7e14;
+            border-color: #fd7e14;
+        }
+        
+        @@media (max-width: 1200px) {
+            .navbar-center {
+                display: none !important;
+            }
+        }
+        
+        /* Navbar genel düzenleme */
+        .navbar-static-top {
+            padding: 0.5rem 1rem;
+        }
+        
+        /* Yeni Navbar Sağ Taraf Stilleri */
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+        
+        /* Arama Çubuğu */
+        .search-container {
+            position: relative;
+        }
+        
+        .search-input {
+            border-radius: 20px;
+            border: 1px solid #e9ecef;
+            padding: 8px 16px;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            width: 300px;
+        }
+        
+        .search-btn {
+            border-radius: 20px;
+            margin-left: -40px;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+        }
+        
+        .search-btn:hover {
+            color: #0d6efd;
+        }
+        
+        /* Bildirim Container */
+        .notification-container {
+            position: relative;
+        }
+        
+        .notification-btn {
+            position: relative;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-btn:hover {
+            color: #ffc107;
+            transform: scale(1.1);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Profil Container */
+        .profile-container {
+            position: relative;
+        }
+        
+        .profile-btn {
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+        
+        .profile-btn:hover {
+            color: #0d6efd;
+            transform: scale(1.1);
+        }
+        
+        /* Dropdown Stilleri */
+        .notification-dropdown,
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 15px);
+            right: 0;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            min-width: 320px;
+            z-index: 9999;
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .notification-dropdown.show,
+        .profile-dropdown.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .dropdown-header {
+            padding: 16px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .dropdown-header h6 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .dropdown-header small {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        .profile-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .profile-name {
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+        
+        .profile-email {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        .dropdown-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #495057;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .dropdown-item.text-danger:hover {
+            background-color: #fef2f2;
+            color: #dc3545;
+        }
+        
+        .dropdown-divider {
+            margin: 8px 0;
+            border-color: #e9ecef;
+        }
+        
+        .dropdown-footer {
+            padding: 12px 16px;
+            border-top: 1px solid #f8f9fa;
+        }
+        
+        .notification-title {
+            font-weight: 500;
+            color: #495057;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+        
+        /* Yeni Toast Notification Sistemi - Ortalanmış */
+        #notificationArea {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            margin-left: -200px;
+            margin-top: -100px;
+            z-index: 10000;
+            pointer-events: none;
+            width: 400px;
+            max-width: 90vw;
+        }
+        
+        /* Mobile responsive */
+        @@media (max-width: 768px) {
+            #notificationArea {
+                width: 90vw;
+                margin-left: -45vw;
+            }
+        }
+        
+        .custom-toast {
+            background: #ffffff;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            margin-bottom: 16px;
+            padding: 0;
+            overflow: hidden;
+            pointer-events: auto;
+            animation: slideInFromCenter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .custom-toast:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.18);
+        }
+        
+        .custom-toast-header {
+            background: linear-gradient(135deg, #ffc107, #ffca2c);
+            color: white;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .custom-toast-body {
+            padding: 16px;
+            color: #495057;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .custom-toast-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+        
+        .custom-toast-close:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        @@keyframes slideInFromCenter {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @@keyframes slideOutToCenter {
+            from {
+                transform: scale(1);
+                opacity: 1;
+            }
+            to {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+        }
+        
+        .toast-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            border-radius: 8px 8px 0 0;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .toast-body {
+            padding: 1rem;
+            color: #495057;
+        }
+        
+        /* Pulse animasyonu */
+        .badge.pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        @@keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* SIDEBAR TAMAMEN YENİDEN - SIFIRDAN */
+        .sidebar-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+        
+        .sidebar-menu li {
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+            min-height: 45px;
+            background: transparent;
+            position: relative;
+        }
+        
+        .sidebar-menu li a:hover {
+            background-color: #f8f9fa;
+            color: #007bff;
+            border: none;
+        }
+        
+        .sidebar-menu li a i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 20px;
+            line-height: 1;
+        }
+        
+        .sidebar-menu li a span {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            height: 20px;
+            line-height: 1;
+        }
+        
+        /* Header başlığı */
+        .sidebar-menu li.header {
+            padding: 15px 20px 8px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            background: transparent;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu li.header a {
+            padding: 0;
+            min-height: auto;
+            background: transparent;
+            align-items: flex-start;
+            color: #6c757d;
+        }
+        
+        .sidebar-menu li.header a:hover {
+            background: transparent;
+            color: #6c757d;
+        }
+        
+        /* Treeview menü */
+        .sidebar-menu li.treeview > a {
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .sidebar-menu .pull-right-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            flex-shrink: 0;
+            height: 20px;
+            width: 20px;
+        }
+        
+        .sidebar-menu .pull-right-container i {
+            font-size: 12px;
+            color: #6c757d;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 20px;
+            width: 20px;
+            line-height: 1;
+        }
+        
+        .sidebar-menu li.treeview.active .pull-right-container i {
+            transform: rotate(90deg);
+        }
+        
+        /* Alt menü */
+        .treeview-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: none;
+        }
+        
+        .treeview-menu li {
+            margin: 0;
+            border: none;
+            background: transparent;
+        }
+        
+        .treeview-menu li a {
+            padding: 10px 20px 10px 52px;
+            font-size: 13px;
+            min-height: 38px;
+            color: #666;
+            align-items: center;
+        }
+        
+        .treeview-menu li a:hover {
+            background-color: #e9ecef;
+            color: #007bff;
+        }
+        
+        .treeview-menu li a i {
+            width: 18px;
+            font-size: 14px;
+            height: 18px;
+            margin-right: 10px;
+        }
+        
+        /* Menü elemanları arasında boşluk */
+        .sidebar-menu > li:not(.header) {
+            margin: 1px 0;
+        }
+        
+        /* Aktif menü */
+        .sidebar-menu li.active > a {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .sidebar-menu li.active > a i {
+            color: white;
+        }
+        
+        .sidebar-menu li.active .pull-right-container i {
+            color: white;
+        }
+
+    </style>
+    
+    @RenderSection("styles", false)
+</head>
+<body class="hold-transition light-skin sidebar-mini theme-primary fixed">
+    <div class="wrapper">
+        <div id="loader"></div>
+        
+        <!-- Toast Notification Area -->
+        <div id="notificationArea"></div>
+        <header class="main-header">
+            <div class="d-flex align-items-center logo-box justify-content-start">
+                <a href="#" class="waves-effect waves-light nav-link d-none d-md-inline-block mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
+                    <i class="fas fa-bars fa-lg text-primary"></i>
+                </a>    
+                <!-- Logo -->
+                <a href="@adminRoot" class="logo">
+                    <!-- logo-->
+                    <div class="logo-lg">
+                        <span class="light-logo"><i class="fas fa-car fa-2x text-primary me-2"></i><strong>RentCar</strong></span>
+                        <span class="dark-logo"><i class="fas fa-car fa-2x text-white me-2"></i><strong>RentCar</strong></span>
+                    </div>
+                </a>    
+            </div>  
+            <!-- Header Navbar -->
+            <nav class="navbar navbar-static-top">
+                <!-- Sidebar toggle button-->
+                <div class="app-menu">
+                    <ul class="header-megamenu nav">
+                        <li class="btn-group nav-item d-md-none">
+                            <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
+                                <i class="fas fa-bars fa-lg text-primary"></i>
+                            </a>
+                        </li>
+                        <li class="btn-group nav-item d-none d-xl-inline-block">
+                            <a href="@adminRoot" class="waves-effect waves-light nav-link svg-bt-icon" title="Dashboard">
+                                <i class="fas fa-tachometer-alt fa-lg text-primary"></i>
+                            </a>
+                        </li>
+                    </ul> 
+                </div>
+                
+                                 <!-- Orta Kısım: Hızlı Erişim ve Bilgiler -->
+                 <div class="navbar-center d-none d-lg-flex align-items-center mx-auto">
+                     <!-- Hızlı İstatistikler -->
+                     <div class="quick-stats d-flex align-items-center gap-3 me-4">
+                         <div class="stat-item d-flex align-items-center">
+                             <div class="stat-icon bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                 <i class="fas fa-car text-primary"></i>
+                             </div>
+                             <div>
+                                 <div class="stat-value fw-bold text-primary fs-6" id="quickVehicleCount">-</div>
+                                 <div class="stat-label small text-muted">Araçlar</div>
+                             </div>
+                         </div>
+                         
+                         <div class="stat-item d-flex align-items-center">
+                             <div class="stat-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                 <i class="fas fa-calendar-check text-success"></i>
+                             </div>
+                             <div>
+                                 <div class="stat-value fw-bold text-success fs-6" id="quickReservationCount">-</div>
+                                 <div class="stat-label small text-muted">Rezervasyonlar</div>
+                             </div>
+                         </div>
+                         
+                         <div class="stat-item d-flex align-items-center">
+                             <div class="stat-icon bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                 <i class="fas fa-clock text-warning"></i>
+                             </div>
+                             <div>
+                                 <div class="stat-value fw-bold text-warning fs-6" id="quickPendingCount">-</div>
+                                 <div class="stat-label small text-muted">Bekleyen</div>
+                             </div>
+                         </div>
+                     </div>
+                     
+                     <!-- Hızlı Erişim Linkleri -->
+                     <div class="quick-links d-flex align-items-center gap-2">
+                         <a href="@adminRoot/vehicles/create" class="btn btn-sm btn-outline-primary px-3" title="Yeni Araç">
+                             <i class="fas fa-plus me-1"></i>Yeni Araç
+                         </a>
+                         <a href="@adminRoot/branches/create" class="btn btn-sm btn-outline-success px-3" title="Yeni Şube">
+                             <i class="fas fa-plus me-1"></i>Yeni Şube
+                         </a>
+                         <a href="@adminRoot/reservations/pending" class="btn btn-sm btn-outline-warning px-3" title="Bekleyen Onaylar">
+                             <i class="fas fa-clock me-1"></i>Onaylar
+                         </a>
+                     </div>
+                 </div>
+                 
+                 <!-- Sağ Taraf: Arama, Bildirimler ve Profil -->
+                 <div class="navbar-right">
+                     <!-- Arama Çubuğu -->
+                     <div class="search-container me-3">
+                         <div class="input-group">
+                             <input type="search" class="form-control search-input" placeholder="Ara..." aria-label="Search">
+                             <button class="btn btn-outline-primary search-btn" type="button">
+                                 <i class="fas fa-search"></i>
+                             </button>
+                         </div>
+                     </div>
+                     
+                     <!-- Bildirimler -->
+                     <div class="notification-container me-3">
+                         <button class="btn btn-link notification-btn" onclick="toggleNotificationDropdown()">
+                             <i class="fas fa-bell text-warning"></i>
+                             <span class="notification-badge" id="notificationBadge">0</span>
+                         </button>
+                         
+                         <!-- Bildirim Dropdown -->
+                         <div class="notification-dropdown" id="notificationDropdown">
+                             <div class="dropdown-header">
+                                 <h6 class="mb-0">Bildirimler</h6>
+                                 <small class="text-muted" id="notificationCount">0 yeni</small>
+                             </div>
+                             <div id="notificationList">
+                                 <!-- Bildirimler buraya dinamik olarak eklenecek -->
+                             </div>
+                             <div class="dropdown-footer">
+                                 <a href="@adminRoot/reservations" class="btn btn-sm btn-outline-primary w-100">Tüm bildirimleri gör</a>
+                             </div>
+                         </div>
+                     </div>
+                     
+                     <!-- Profil -->
+                     <div class="profile-container">
+                         <button class="btn btn-link profile-btn" onclick="toggleProfileDropdown()">
+                             <i class="fas fa-user-circle text-primary"></i>
+                         </button>
+                         
+                         <!-- Profil Dropdown -->
+                         <div class="profile-dropdown" id="profileDropdown">
+                             <div class="dropdown-item text-danger" onclick="logout()">
+                                 <i class="fas fa-sign-out-alt me-2"></i>
+                                 <span>Çıkış Yap</span>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+            </nav>
+        </header>
+      
+        <aside class="main-sidebar">
+            <!-- sidebar-->
+            <section class="sidebar position-relative"> 
+                <div class="multinav">
+                  <div class="multinav-scroll" style="height: 100%;">   
+                      <!-- sidebar menu-->
+                      <ul class="sidebar-menu" data-widget="tree">  
+                        <li class="header">Dashboard & Uygulamalar</li>
+                        <li>
+                          <a href="@adminRoot/dashboard">
+                            <i class="fas fa-tachometer-alt text-primary"></i>
+                            <span>Dashboard</span>
+                          </a>
+                        </li>
+                        <li class="treeview">
+                          <a href="#">
+                            <i class="fas fa-car text-success"></i>
+                            <span>Araç Yönetimi</span>
+                            <span class="pull-right-container">
+                              <i class="fas fa-angle-right pull-right"></i>
+                            </span>
+                          </a>
+                          <ul class="treeview-menu">
+                            <li><a href="@adminRoot/vehicles"><i class="fas fa-list text-info"></i>Araç Listesi</a></li>
+                            <li><a href="@adminRoot/vehicles/create"><i class="fas fa-plus text-success"></i>Yeni Araç</a></li>
+                          </ul>
+                        </li>
+                        <li class="treeview">
+                          <a href="#">
+                            <i class="fas fa-building text-info"></i>
+                            <span>Şube Yönetimi</span>
+                            <span class="pull-right-container">
+                              <i class="fas fa-angle-right pull-right"></i>
+                            </span>
+                          </a>
+                          <ul class="treeview-menu">
+                            <li><a href="@adminRoot/branches"><i class="fas fa-list text-info"></i>Şube Listesi</a></li>
+                            <li><a href="@adminRoot/branches/create"><i class="fas fa-plus text-success"></i>Yeni Şube</a></li>
+                          </ul>
+                        </li>
+                        <li class="treeview">
+                          <a href="#">
+                            <i class="fas fa-chart-pie text-warning"></i>
+                            <span>Raporlar</span>
+                            <span class="pull-right-container">
+                              <i class="fas fa-angle-right pull-right"></i>
+                            </span>
+                          </a>
+                          <ul class="treeview-menu">
+                            <li><a href="@adminRoot/reports/sales"><i class="fas fa-chart-line text-info"></i>Satış Raporları</a></li>
+                            <li><a href="@adminRoot/reports/customers"><i class="fas fa-users text-success"></i>Müşteri Raporları</a></li>
+                          </ul>
+                        </li>
+                                                 <li class="treeview">
+                           <a href="#">
+                             <i class="fas fa-calendar-check text-primary"></i>
+                             <span>Rezervasyonlar</span>
+                             <span class="pull-right-container">
+                               <i class="fas fa-angle-right pull-right"></i>
+                             </span>
+                           </a>
+                           <ul class="treeview-menu">
+                             <li><a href="@adminRoot/reservations"><i class="fas fa-list text-info"></i>Tüm Rezervasyonlar</a></li>
+                             <li><a href="@adminRoot/reservations/pending"><i class="fas fa-clock text-warning"></i>Bekleyen Onaylar</a></li>
+                           </ul>
+                         </li>
+
+                      </ul>
+                  </div>
+                </div>
+            </section>
+            <div class="sidebar-footer">
+                <a href="javascript:void(0)" class="link" data-bs-toggle="tooltip" title="Ayarlar" onclick="openSettings()">
+                    <i class="fas fa-cog text-primary"></i>
+                </a>
+                <a href="javascript:void(0)" class="link" data-bs-toggle="tooltip" title="Çıkış" onclick="logout()">
+                    <i class="fas fa-sign-out-alt text-danger"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+                <div class="container-full">
+                <!-- Main content -->
+                <section class="content">
+                    @RenderBody()
+                </section>
+                <!-- /.content -->
+            </div>
+        </div>
+        <!-- /.content-wrapper -->
+        
+        <footer class="main-footer">
+            <div class="pull-right d-none d-sm-inline-block">
+                <ul class="nav nav-primary nav-dotted nav-dot-separated justify-content-center justify-content-md-end">
+                  <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)"><i class="fas fa-question-circle me-1"></i>Yardım</a>
+                  </li>
+                </ul>
+            </div>
+            &copy; <script>document.write(new Date().getFullYear())</script> <a href="#"><i class="fas fa-car me-1"></i>RentCar</a>. Tüm hakları saklıdır.
+        </footer>
+    </div>
+    <!-- ./wrapper -->
+    
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="settingsModalLabel">
+                        <i class="fas fa-cog text-primary me-2"></i>Sistem Ayarları
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-palette me-2"></i>Görünüm Ayarları</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Tema Rengi</label>
+                                <select class="form-select" id="themeColor">
+                                    <option value="primary">Mavi (Varsayılan)</option>
+                                    <option value="success">Yeşil</option>
+                                    <option value="warning">Turuncu</option>
+                                    <option value="danger">Kırmızı</option>
+                                    <option value="info">Açık Mavi</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sidebar Genişliği</label>
+                                <select class="form-select" id="sidebarWidth">
+                                    <option value="normal">Normal</option>
+                                    <option value="compact">Kompakt</option>
+                                    <option value="wide">Geniş</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-bell me-2"></i>Bildirim Ayarları</h6>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                    <label class="form-check-label" for="emailNotifications">
+                                        E-posta Bildirimleri
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="smsNotifications">
+                                    <label class="form-check-label" for="smsNotifications">
+                                        SMS Bildirimleri
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="pushNotifications" checked>
+                                    <label class="form-check-label" for="pushNotifications">
+                                        Push Bildirimleri
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-shield-alt me-2"></i>Güvenlik Ayarları</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Oturum Süresi</label>
+                                <select class="form-select" id="sessionTimeout">
+                                    <option value="30">30 dakika</option>
+                                    <option value="60" selected>1 saat</option>
+                                    <option value="120">2 saat</option>
+                                    <option value="480">8 saat</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                                    <label class="form-check-label" for="twoFactorAuth">
+                                        İki Faktörlü Doğrulama
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-database me-2"></i>Veri Ayarları</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Veri Yenileme Sıklığı</label>
+                                <select class="form-select" id="refreshInterval">
+                                    <option value="30">30 saniye</option>
+                                    <option value="60" selected>1 dakika</option>
+                                    <option value="300">5 dakika</option>
+                                    <option value="600">10 dakika</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="autoBackup" checked>
+                                    <label class="form-check-label" for="autoBackup">
+                                        Otomatik Yedekleme
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                        <i class="fas fa-save me-2"></i>Ayarları Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Vendor JS -->
+    <script src="~/admin/js/vendors.min.js"></script>
+    <script src="~/admin/assets/icons/feather-icons/feather.min.js"></script>
+    <script src="~/admin/assets/vendor_components/jquery-knob/js/jquery.knob.js"></script>
+    <script src="~/admin/assets/vendor_components/raphael/raphael.min.js"></script>
+    <script src="~/admin/assets/vendor_components/morris.js/morris.min.js"></script>
+    <script src="~/admin/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js"></script>
+    
+         <!-- Etikto Admin App -->
+    <script src="~/admin/js/template.js"></script>
+     <script src="~/admin/js/pages/dashboard.js"></script>
+     
+     <!-- SignalR Client -->
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    
+    @RenderSection("scripts", false)
+    
+    <script>
+                    // Sayfa yüklendiğinde çalışacak ana fonksiyon
+           document.addEventListener('DOMContentLoaded', function() {
+               console.log('DOM yüklendi, dropdown sistemleri başlatılıyor...');
+               
+               // Bootstrap 5 dropdown'ları için özel sistem
+               initializeCustomDropdowns();
+               
+               // Sidebar menü sistemi
+               initializeSidebarMenu();
+               
+               // Hızlı istatistikleri güncelle
+               updateQuickStats();
+               
+               // Ayarları yükle
+               loadSavedSettings();
+               
+               // Gerçek zamanlı bildirimleri başlat
+               initializeRealTimeNotifications();
+               
+               // SignalR bağlantısını başlat
+               initializeSignalRConnection();
+               
+               // Her 30 saniyede bir istatistikleri güncelle
+               setInterval(updateQuickStats, 30000);
+           });
+         
+                   // Custom dropdown sistemi
+          function initializeCustomDropdowns() {
+              console.log('Custom dropdown sistemi başlatılıyor...');
+              
+                             // Dropdown dışına tıklandığında kapat
+               document.addEventListener('click', function(e) {
+                   if (!e.target.closest('.notification-container') && !e.target.closest('.profile-container')) {
+                       closeAllDropdowns();
+                   }
+               });
+              
+              // ESC tuşu ile kapat
+              document.addEventListener('keydown', function(e) {
+                  if (e.key === 'Escape') {
+                      closeAllDropdowns();
+                  }
+              });
+          }
+          
+                     // Tüm dropdown'ları kapat
+           function closeAllDropdowns() {
+               document.querySelectorAll('.notification-dropdown.show, .profile-dropdown.show').forEach(dropdown => {
+                   dropdown.classList.remove('show');
+               });
+           }
+          
+                     // Bildirim dropdown'ını aç/kapat
+           function toggleNotificationDropdown() {
+               const notificationDropdown = document.getElementById('notificationDropdown');
+               const profileDropdown = document.getElementById('profileDropdown');
+               
+               // Diğer dropdown'ı kapat
+               if (profileDropdown.classList.contains('show')) {
+                   profileDropdown.classList.remove('show');
+               }
+               
+               // Bu dropdown'ı aç/kapat
+               notificationDropdown.classList.toggle('show');
+           }
+           
+           // Profil dropdown'ını aç/kapat
+           function toggleProfileDropdown() {
+               const profileDropdown = document.getElementById('profileDropdown');
+               const notificationDropdown = document.getElementById('notificationDropdown');
+               
+               // Diğer dropdown'ı kapat
+               if (notificationDropdown.classList.contains('show')) {
+                   notificationDropdown.classList.remove('show');
+               }
+               
+               // Bu dropdown'ı aç/kapat
+               profileDropdown.classList.toggle('show');
+           }
+          
+          // Bildirim görüntüleme fonksiyonları
+          function viewNotification(type) {
+              closeAllDropdowns();
+              
+              switch(type) {
+                  case 'reservation':
+                      window.location.href = '@adminRoot/reservations/pending';
+                      break;
+                  case 'vehicle':
+                      window.location.href = '@adminRoot/vehicles';
+                      break;
+                  case 'system':
+                      // Sistem bildirimi için modal aç
+                      showSystemNotification();
+                      break;
+              }
+          }
+          
+          // Profil sayfasını aç
+          function openProfile() {
+              closeAllDropdowns();
+              // Profil sayfasına yönlendir
+              alert('Profil sayfası açılacak');
+          }
+          
+          // Güvenlik sayfasını aç
+          function openSecurity() {
+              closeAllDropdowns();
+              // Güvenlik sayfasına yönlendir
+              alert('Güvenlik sayfası açılacak');
+          }
+          
+          // Sistem bildirimi modal'ı
+          function showSystemNotification() {
+              alert('Sistem bildirimi: Veritabanı yedekleme tamamlandı');
+          }
+          
+          // Gerçek zamanlı bildirim sistemi
+          let lastNotificationId = 0; // Son bildirim ID'sini takip et
+          let notificationCheckInterval = null; // Interval referansı
+          let isNotificationActive = true; // Bildirim aktif mi?
+          
+          function initializeRealTimeNotifications() {
+              // İlk kontrol
+              checkNewNotifications();
+              
+              // Her 30 saniyede bir kontrol et (daha az sıklıkta)
+              notificationCheckInterval = setInterval(() => {
+                  if (isNotificationActive) {
+                      checkNewNotifications();
+                  }
+              }, 30000);
+          }
+          
+          // Bildirimleri durdur/başlat
+          function toggleNotifications() {
+              isNotificationActive = !isNotificationActive;
+              
+              if (isNotificationActive) {
+                  console.log('Bildirimler aktif edildi');
+                  checkNewNotifications(); // Hemen kontrol et
+              } else {
+                  console.log('Bildirimler durduruldu');
+              }
+          }
+          
+          // Sayfa kapatılırken interval'i temizle
+          window.addEventListener('beforeunload', () => {
+              if (notificationCheckInterval) {
+                  clearInterval(notificationCheckInterval);
+              }
+          });
+          
+          // Yeni bildirimleri kontrol et
+          async function checkNewNotifications() {
+              try {
+                  // Gerçek bildirimleri getir
+                  const notifications = await getRealNotifications();
+                  
+                  if (notifications && notifications.length > 0) {
+                      // Badge'i güncelle
+                      updateNotificationBadge(notifications.length);
+                      
+                      // Bildirim dropdown'ını güncelle
+                      updateNotificationDropdown(notifications);
+                  } else {
+                      // Bildirim yoksa badge'i temizle
+                      updateNotificationBadge(0);
+                      updateNotificationDropdown([]);
+                  }
+              } catch (error) {
+                  console.log('Bildirim kontrol edilemedi:', error);
+              }
+          }
+          
+          // Gerçek bildirimleri getir
+          async function getRealNotifications() {
+              try {
+                  // Son rezervasyonları kontrol et
+                  const reservationResponse = await fetch('/Admin/Dashboard/GetRecentReservations');
+                  const reservations = reservationResponse.ok ? await reservationResponse.json() : [];
+                  
+                  // Son müşteri kayıtlarını kontrol et
+                  const customerResponse = await fetch('/Admin/Dashboard/GetRecentCustomers');
+                  const customers = customerResponse.ok ? await customerResponse.json() : [];
+                  
+                  const notifications = [];
+                  
+                  // Rezervasyon bildirimleri
+                  if (reservations && reservations.length > 0) {
+                      const latestReservation = reservations[0];
+                      const statusText = latestReservation.status === 'Pending' ? 'bekliyor' : 
+                                       latestReservation.status === 'Paid' ? 'ödendi' : 'tamamlandı';
+                      notifications.push({
+                          id: `res_${latestReservation.id}`,
+                          type: 'reservation',
+                          title: 'Yeni Rezervasyon',
+                          message: `${latestReservation.vehicleBrand} ${latestReservation.vehicleModel} rezervasyonu ${statusText}`,
+                          timestamp: latestReservation.createdAt
+                      });
+                  }
+                  
+                  // Müşteri kayıt bildirimleri
+                  if (customers && customers.length > 0) {
+                      const latestCustomer = customers[0];
+                      notifications.push({
+                          id: `cust_${latestCustomer.id}`,
+                          type: 'customer',
+                          title: 'Yeni Müşteri',
+                          message: `${latestCustomer.firstName} ${latestCustomer.lastName} kayıt oldu`,
+                          timestamp: latestCustomer.createdAt
+                      });
+                  }
+                  
+                  return notifications;
+              } catch (error) {
+                  console.log('Gerçek bildirimler getirilemedi:', error);
+                  return [];
+              }
+          }
+          
+          // Bildirim dropdown'ını güncelle
+          function updateNotificationDropdown(notifications) {
+              const dropdown = document.getElementById('notificationDropdown');
+              if (!dropdown) return;
+              
+              // Mevcut bildirimleri temizle (header hariç)
+              const header = dropdown.querySelector('.dropdown-header');
+              const footer = dropdown.querySelector('.dropdown-footer');
+              dropdown.innerHTML = '';
+              dropdown.appendChild(header);
+              
+              // Bildirim listesi container'ı oluştur
+              const notificationList = document.createElement('div');
+              notificationList.id = 'notificationList';
+              
+              // Yeni bildirimleri ekle
+              if (notifications && notifications.length > 0) {
+                  notifications.slice(0, 5).forEach(notification => { // En fazla 5 bildirim
+                      const item = document.createElement('div');
+                      item.className = 'dropdown-item';
+                      item.onclick = () => viewNotification(notification.type || 'general');
+                      item.innerHTML = `
+                          <i class="fas fa-${getNotificationIcon(notification.type)} text-${getNotificationColor(notification.type)} me-2"></i>
+                          <div>
+                              <div class="notification-title">${notification.title || 'Bildirim'}</div>
+                              <small class="text-muted">${notification.message || 'Detay yok'}</small>
+                          </div>
+                      `;
+                      notificationList.appendChild(item);
+                  });
+              } else {
+                  // Bildirim yoksa mesaj göster
+                  const noNotificationItem = document.createElement('div');
+                  noNotificationItem.className = 'dropdown-item text-muted text-center';
+                  noNotificationItem.innerHTML = '<small>Henüz bildirim yok</small>';
+                  notificationList.appendChild(noNotificationItem);
+              }
+              
+              dropdown.appendChild(notificationList);
+              dropdown.appendChild(footer);
+              
+              // Bildirim sayısını güncelle
+              const countElement = dropdown.querySelector('#notificationCount');
+              if (countElement) {
+                  countElement.textContent = `${notifications ? notifications.length : 0} yeni`;
+              }
+          }
+          
+          // Bildirim tipine göre icon döndür
+          function getNotificationIcon(type) {
+              switch (type) {
+                  case 'reservation': return 'calendar-check';
+                  case 'customer': return 'user-plus';
+                  case 'vehicle': return 'car';
+                  case 'system': return 'exclamation-triangle';
+                  case 'payment': return 'credit-card';
+                  default: return 'bell';
+              }
+          }
+          
+          // Bildirim tipine göre renk döndür
+          function getNotificationColor(type) {
+              switch (type) {
+                  case 'reservation': return 'success';
+                  case 'customer': return 'primary';
+                  case 'vehicle': return 'info';
+                  case 'system': return 'warning';
+                  case 'payment': return 'primary';
+                  default: return 'secondary';
+              }
+          }
+          
+          // Bildirim badge'ini güncelle
+          function updateNotificationBadge(count) {
+              const badge = document.getElementById('notificationBadge');
+              if (badge) {
+                  badge.textContent = count;
+                  if (count > 0) {
+                      badge.classList.add('pulse');
+                      
+                      // Pulse animasyonunu kaldır
+                      setTimeout(() => {
+                          badge.classList.remove('pulse');
+                      }, 2000);
+                  }
+              }
+          }
+          
+          // Yeni Toast Sistemi
+          function showNotificationToast(notification) {
+              // Aynı bildirim zaten gösterilmiş mi kontrol et
+              const existingToast = document.querySelector(`[data-notification-id="${notification.id}"]`);
+              if (existingToast) {
+                  return; // Zaten gösterilmiş, tekrar gösterme
+              }
+              
+              // Notification area'yı al veya oluştur
+              let notificationArea = document.getElementById('notificationArea');
+              if (!notificationArea) {
+                  notificationArea = document.createElement('div');
+                  notificationArea.id = 'notificationArea';
+                  document.body.appendChild(notificationArea);
+              }
+              
+              // Toast oluştur
+              const toast = document.createElement('div');
+              toast.className = 'custom-toast';
+              toast.setAttribute('data-notification-id', notification.id || Date.now());
+              
+              const toastId = 'toast_' + Date.now();
+              toast.innerHTML = `
+                  <div class="custom-toast-header">
+                      <div>
+                          <i class="fas fa-bell me-2"></i>
+                          <span>Yeni Bildirim</span>
+                      </div>
+                      <button type="button" class="custom-toast-close" onclick="removeCustomToast('${toastId}')">
+                          ×
+                      </button>
+                  </div>
+                  <div class="custom-toast-body">
+                      ${notification.message || notification.title || 'Yeni bildirim'}
+                  </div>
+              `;
+              toast.id = toastId;
+              
+              // Toast'ı notification area'ya ekle
+              notificationArea.appendChild(toast);
+              
+              // 6 saniye sonra otomatik kaldır
+              setTimeout(() => {
+                  removeCustomToast(toastId);
+              }, 6000);
+          }
+          
+          // Custom toast'ı kaldır
+          function removeCustomToast(toastId) {
+              const toast = document.getElementById(toastId);
+              if (toast) {
+                  // Çıkış animasyonu
+                  toast.style.animation = 'slideOutToCenter 0.3s ease-in-out';
+                  
+                  setTimeout(() => {
+                      if (toast.parentElement) {
+                          toast.remove();
+                      }
+                  }, 300);
+              }
+          }
+          
+          // Tüm toast'ları temizle
+          function clearAllToasts() {
+              const notificationArea = document.getElementById('notificationArea');
+              if (notificationArea) {
+                  notificationArea.innerHTML = '';
+              }
+          }
+          
+          // Test bildirimi (geliştirme amaçlı)
+          function showTestNotification() {
+              showNotificationToast({
+                  id: Date.now(),
+                  message: 'Test bildirimi - Sistem çalışıyor!',
+                  type: 'test'
+              });
+          }
+         
+         // Sidebar menü sistemi
+         function initializeSidebarMenu() {
+        document.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-provide="push-menu"], [data-toggle="push-menu"], #btnPushMenu');
+               if (btn) { 
+                   document.body.classList.toggle('sidebar-open'); 
+                   e.preventDefault(); 
+               }
+        });
+             
+        document.querySelectorAll('.sidebar-menu a').forEach(a => {
+               a.addEventListener('click', () => { 
+                   if (window.innerWidth < 992) {
+                       document.body.classList.remove('sidebar-open'); 
+                   }
+               }); 
+             });
+         }
+
+        // Ayarlar modal'ını aç
+        function openSettings() {
+            const modal = new bootstrap.Modal(document.getElementById('settingsModal'));
+            modal.show();
+        }
+
+        // Ayarları kaydet
+        function saveSettings() {
+            // Ayarları localStorage'a kaydet
+            const settings = {
+                themeColor: document.getElementById('themeColor').value,
+                sidebarWidth: document.getElementById('sidebarWidth').value,
+                emailNotifications: document.getElementById('emailNotifications').checked,
+                smsNotifications: document.getElementById('smsNotifications').checked,
+                pushNotifications: document.getElementById('pushNotifications').checked,
+                sessionTimeout: document.getElementById('sessionTimeout').value,
+                twoFactorAuth: document.getElementById('twoFactorAuth').checked,
+                refreshInterval: document.getElementById('refreshInterval').value,
+                autoBackup: document.getElementById('autoBackup').checked
+            };
+            
+            localStorage.setItem('rentcarSettings', JSON.stringify(settings));
+            
+            // Başarı mesajı göster
+            alert('Ayarlar başarıyla kaydedildi!');
+            
+            // Modal'ı kapat
+            const modal = bootstrap.Modal.getInstance(document.getElementById('settingsModal'));
+            modal.hide();
+        }
+
+        // Çıkış yap
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                // Web sayfasına yönlendir
+                window.location.href = '/';
+            }
+        }
+
+        // Hızlı istatistikleri güncelle
+        async function updateQuickStats() {
+            try {
+                const response = await fetch('/Admin/Dashboard/GetDashboardData');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Araç sayısı
+                    if (document.getElementById('quickVehicleCount')) {
+                        document.getElementById('quickVehicleCount').textContent = data.quickStats?.totalVehicles || 0;
+                    }
+                    
+                    // Rezervasyon sayısı
+                    if (document.getElementById('quickReservationCount')) {
+                        document.getElementById('quickReservationCount').textContent = data.quickStats?.activeReservations || 0;
+                    }
+                    
+                    // Bekleyen onay sayısı
+                    if (document.getElementById('quickPendingCount')) {
+                        document.getElementById('quickPendingCount').textContent = data.quickStats?.pendingReservations || 0;
+                    }
+                }
+            } catch (error) {
+                console.log('Hızlı istatistikler güncellenemedi:', error);
+            }
+        }
+
+                           // Ayarları yükle
+          function loadSavedSettings() {
+              const savedSettings = localStorage.getItem('rentcarSettings');
+              if (savedSettings) {
+                  const settings = JSON.parse(savedSettings);
+                  
+                  // Ayarları form'a uygula
+                  if (document.getElementById('themeColor')) {
+                      document.getElementById('themeColor').value = settings.themeColor || 'primary';
+                  }
+                  if (document.getElementById('sidebarWidth')) {
+                      document.getElementById('sidebarWidth').value = settings.sidebarWidth || 'normal';
+                  }
+                  if (document.getElementById('emailNotifications')) {
+                      document.getElementById('emailNotifications').checked = settings.emailNotifications !== false;
+                  }
+                  if (document.getElementById('smsNotifications')) {
+                      document.getElementById('smsNotifications').checked = settings.smsNotifications || false;
+                  }
+                  if (document.getElementById('pushNotifications')) {
+                      document.getElementById('pushNotifications').checked = settings.pushNotifications !== false;
+                  }
+                  if (document.getElementById('sessionTimeout')) {
+                      document.getElementById('sessionTimeout').value = settings.sessionTimeout || '60';
+                  }
+                  if (document.getElementById('twoFactorAuth')) {
+                      document.getElementById('twoFactorAuth').checked = settings.twoFactorAuth || false;
+                  }
+                  if (document.getElementById('refreshInterval')) {
+                      document.getElementById('refreshInterval').value = settings.refreshInterval || '60';
+                  }
+                  if (document.getElementById('autoBackup')) {
+                      document.getElementById('autoBackup').checked = settings.autoBackup !== false;
+                  }
+              }
+          }
+
+          // SignalR Bağlantısı
+          let paymentHubConnection = null;
+
+          function initializeSignalRConnection() {
+              try {
+                  // SignalR Hub'a bağlan
+                  paymentHubConnection = new signalR.HubConnectionBuilder()
+                      .withUrl("/paymentHub")
+                      .withAutomaticReconnect([0, 2000, 10000, 30000]) // Otomatik yeniden bağlanma
+                      .build();
+
+                  // Bağlantı açıldığında
+                  paymentHubConnection.on("ReceivePaymentNotification", function (notification) {
+                      console.log('Yeni ödeme bildirimi:', notification);
+                      showPaymentNotification(notification);
+                      updateQuickStats(); // İstatistikleri güncelle
+                  });
+
+                  // Ödeme durumu güncellemesi
+                  paymentHubConnection.on("ReceivePaymentStatusUpdate", function (update) {
+                      console.log('Ödeme durumu güncellendi:', update);
+                      showPaymentStatusUpdate(update);
+                      updateQuickStats(); // İstatistikleri güncelle
+                  });
+
+                  // Bağlantıyı başlat
+                  paymentHubConnection.start()
+                      .then(function () {
+                          console.log('SignalR bağlantısı başarılı');
+                      })
+                      .catch(function (err) {
+                          console.error('SignalR bağlantı hatası:', err);
+                      });
+
+                  // Bağlantı durumu değişikliklerini dinle
+                  paymentHubConnection.onreconnecting(function (error) {
+                      console.log('SignalR yeniden bağlanıyor...', error);
+                  });
+
+                  paymentHubConnection.onreconnected(function (connectionId) {
+                      console.log('SignalR yeniden bağlandı. Connection ID:', connectionId);
+                  });
+
+                  paymentHubConnection.onclose(function (error) {
+                      console.log('SignalR bağlantısı kapandı:', error);
+                  });
+
+              } catch (error) {
+                  console.error('SignalR başlatılamadı:', error);
+              }
+          }
+
+          // Ödeme bildirimi göster
+          function showPaymentNotification(notification) {
+              const notificationArea = document.getElementById('notificationArea');
+              if (!notificationArea) return;
+
+              const toast = document.createElement('div');
+              toast.className = 'custom-toast';
+              toast.style.borderLeftColor = '#28a745'; // Yeşil - yeni ödeme
+
+              const toastId = 'payment_' + Date.now();
+              toast.innerHTML = `
+                  <div class="custom-toast-header" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                      <div>
+                           <i class="fas fa-credit-card me-2"></i>
+                           <span>Yeni Ödeme</span>
+                       </div>
+                       <button type="button" class="custom-toast-close" onclick="removeCustomToast('${toastId}')">
+                           ×
+                       </button>
+                   </div>
+                   <div class="custom-toast-body">
+                       <strong>Rezervasyon #${notification.reservationId}</strong><br>
+                       <small class="text-muted">${notification.customerName} - ${notification.vehicleInfo}</small><br>
+                       <span class="badge bg-success">₺${notification.amount.toFixed(2)}</span>
+                   </div>
+               `;
+               toast.id = toastId;
+
+               notificationArea.appendChild(toast);
+
+               // 8 saniye sonra otomatik kaldır
+               setTimeout(() => {
+                   removeCustomToast(toastId);
+               }, 8000);
+           }
+
+           // Ödeme durumu güncellemesi göster
+           function showPaymentStatusUpdate(update) {
+               const notificationArea = document.getElementById('notificationArea');
+               if (!notificationArea) return;
+
+               const toast = document.createElement('div');
+               toast.className = 'custom-toast';
+               
+               // Duruma göre renk
+               const isSuccess = update.status === 'Success';
+               const borderColor = isSuccess ? '#28a745' : '#dc3545';
+               const headerBg = isSuccess ? 
+                   'linear-gradient(135deg, #28a745, #20c997)' : 
+                   'linear-gradient(135deg, #dc3545, #fd7e14)';
+
+               const toastId = 'status_' + Date.now();
+               toast.innerHTML = `
+                   <div class="custom-toast-header" style="background: ${headerBg};">
+                       <div>
+                           <i class="fas fa-${isSuccess ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                           <span>Ödeme ${isSuccess ? 'Başarılı' : 'Başarısız'}</span>
+                       </div>
+                       <button type="button" class="custom-toast-close" onclick="removeCustomToast('${toastId}')">
+                           ×
+                       </button>
+                   </div>
+                   <div class="custom-toast-body">
+                       <strong>Rezervasyon #${update.reservationId}</strong><br>
+                       <small class="text-muted">${update.message}</small><br>
+                       <span class="badge bg-${isSuccess ? 'success' : 'danger'}">${update.status}</span>
+                   </div>
+               `;
+               toast.style.borderLeftColor = borderColor;
+               toast.id = toastId;
+
+               notificationArea.appendChild(toast);
+
+               // 6 saniye sonra otomatik kaldır
+               setTimeout(() => {
+                   removeCustomToast(toastId);
+               }, 6000);
+           }
+    </script>
+</body>
+</html>

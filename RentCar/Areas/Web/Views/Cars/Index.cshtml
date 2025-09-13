@@ -1,0 +1,733 @@
+﻿@model RentCar.Web.Models.CarSearchVm
+@using System.Globalization
+
+<!-- Modern Hero Section -->
+<section class="hero-section py-4 mb-3">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-6 fw-bold text-white mb-2">
+                    <i class="fas fa-car me-2"></i>
+                    @if (!string.IsNullOrEmpty(Model?.Brand))
+                    {
+                        <span>@Model.Brand Araçları</span>
+                    }
+                    else
+                    {
+                        <span>Mükemmel Araç Koleksiyonu</span>
+                    }
+                </h1>
+                <p class="text-white-50 mb-3">
+                    @if (!string.IsNullOrEmpty(Model?.Brand))
+                    {
+                        <span>@Model.Brand markasının en kaliteli araçlarını keşfedin.</span>
+                    }
+                    else
+                    {
+                        <span>En yeni ve en popüler araçları keşfedin. Her ihtiyaca uygun seçeneklerimizle tanışın.</span>
+                    }
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="badge bg-white text-danger fs-6 px-3 py-2">
+                        <i class="fas fa-car me-2"></i>@(Model?.Cars?.Count ?? 0) Araç
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model?.Brand))
+                    {
+                        <div class="badge bg-white text-danger fs-6 px-3 py-2">
+                            <i class="fas fa-tag me-2"></i>@Model.Brand
+                        </div>
+                    }
+                    <div class="badge bg-white text-danger fs-6 px-3 py-2">
+                        <i class="fas fa-map-marker-alt me-2"></i>@(Model?.City ?? "Tüm Şehirler")
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="hero-icon">
+                    <i class="fas fa-car-side fa-4x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-0">
+    <div class="container">
+        <div class="row g-2">
+            <!-- Sol: Filtreler -->
+            <div class="col-lg-3">
+                <div class="filter-card">
+                    <div class="filter-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-sliders-h me-2"></i>Filtreler
+                        </h6>
+                        <small class="text-muted">Araçları özelleştirin</small>
+                    </div>
+
+                    <form id="filterForm" method="get">
+                        @if (!string.IsNullOrEmpty(Model?.Brand))
+                        {
+                            <input type="hidden" name="brand" value="@Model.Brand" />
+                        }
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-cogs me-2"></i>Vites Tipi
+                            </label>
+                            <select class="filter-select" name="gearType" id="gearFilter">
+                                <option value="">Tüm Vites Tipleri</option>
+                                <option value="Otomatik">Otomatik</option>
+                                <option value="Manuel">Manuel</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-gas-pump me-2"></i>Yakıt Tipi
+                            </label>
+                            <select class="filter-select" name="fuelType" id="fuelFilter">
+                                <option value="">Tüm Yakıt Tipleri</option>
+                                <option value="Benzin">Benzin</option>
+                                <option value="Dizel">Dizel</option>
+                                <option value="Hibrit">Hibrit</option>
+                                <option value="Elektrik">Elektrik</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-users me-2"></i>Koltuk Sayısı
+                            </label>
+                            <select class="filter-select" name="seats" id="seatsFilter">
+                                <option value="">Tüm Koltuk Sayıları</option>
+                                <option value="2-4">2-4 Kişi</option>
+                                <option value="5-6">5-6 Kişi</option>
+                                <option value="7+">7+ Kişi</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-lira-sign me-2"></i>Günlük Fiyat
+                            </label>
+                            <div class="price-inputs">
+                                <input type="number" class="price-input" 
+                                       name="minPrice" id="minPrice" placeholder="Min"
+                                       value="@ViewBag.MinPrice" min="0" step="50">
+                                <input type="number" class="price-input" 
+                                       name="maxPrice" id="maxPrice" placeholder="Max"
+                                       value="@ViewBag.MaxPrice" min="0" step="50">
+                            </div>
+                        </div>
+
+                        <div class="filter-buttons">
+                            <button type="submit" class="filter-btn filter-btn-primary">
+                                <i class="fas fa-search me-2"></i>Filtrele
+                            </button>
+                            <button type="button" class="filter-btn filter-btn-secondary" id="clearFilters">
+                                <i class="fas fa-times me-2"></i>Temizle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sağ: Araçlar -->
+            <div class="col-lg-9">
+                <div class="cars-main-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">
+                            <i class="fas fa-car text-primary me-2"></i>Araçlar
+                        </h6>
+                        <div class="d-flex align-items-center gap-2">
+                            <small class="text-muted">Sırala:</small>
+                            <select class="form-select form-select-sm" id="sortSelect" name="sort" style="width:auto; display:inline-block">
+                                <option value="">Önerilen</option>
+                                <option value="price_asc">Fiyat (Artan)</option>
+                                <option value="price_desc">Fiyat (Azalan)</option>
+                                <option value="year_desc">Yıl (Yeni → Eski)</option>
+                                <option value="year_asc">Yıl (Eski → Yeni)</option>
+                                <option value="brand_asc">Marka (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @if (Model?.Cars == null || Model.Cars.Count == 0)
+                    {
+                        <div class="no-cars">
+                            <div class="no-cars-icon">
+                                <i class="fas fa-car fa-2x text-muted"></i>
+                            </div>
+                            <h6 class="text-muted">Araç Bulunamadı</h6>
+                            <p class="text-muted small">Seçtiğiniz kriterlere uygun araç bulunamadı.</p>
+                            <button class="btn btn-outline-primary btn-sm" onclick="clearAllFilters()">
+                                <i class="fas fa-refresh me-1"></i>Filtreleri Temizle
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="cars-grid-main">
+                            @{
+                                var carImages = new[] {
+                                    "/Assets/carola/images/popular-car/popular-car-1.jpg",
+                                    "/Assets/carola/images/popular-car/popular-car-2.jpg",
+                                    "/Assets/carola/images/popular-car/popular-car-3.jpg",
+                                    "/Assets/carola/images/popular-car/popular-car-4.jpg",
+                                    "/Assets/carola/images/popular-car/popular-car-5.jpg",
+                                    "/Assets/carola/images/popular-car/popular-car-6.jpg"
+                                };
+                                var imageIndex = 0;
+                            }
+                            @foreach (var car in Model.Cars)
+                            {
+                                var carImage = !string.IsNullOrEmpty(car.CoverUrl) ? car.CoverUrl : carImages[imageIndex % carImages.Length];
+                                imageIndex++;
+                                
+                                <div class="car-card-main">
+                                    <div class="car-image-main">
+                                        <img src="@carImage" alt="@($"{car.Brand} {car.Model}")">
+                                        <div class="car-overlay-main">
+                                            <a href="@Url.Action("Details", "Cars", new { area = "Web", id = car.Id })" 
+                                               class="btn btn-light btn-sm">
+                                                <i class="fas fa-eye me-1"></i>İncele
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="car-content-main">
+                                        <h6 class="car-title-main">@($"{car.Brand} {car.Model}")</h6>
+                                        <div class="car-specs-main">
+                                            <span class="spec-item-main">
+                                                <i class="fas fa-cogs me-1"></i>@car.GearType
+                                            </span>
+                                            <span class="spec-item-main">
+                                                <i class="fas fa-gas-pump me-1"></i>@car.FuelType
+                                            </span>
+                                        </div>
+                                        <div class="car-price-main">
+                                            <span class="price-amount-main">₺@car.DailyPrice.ToString("N0")</span>
+                                            <span class="price-period-main">/gün</span>
+                                        </div>
+                                        <div class="car-actions-main">
+                                            <a href="@Url.Action("Details", "Cars", new { area = "Web", id = car.Id })" 
+                                               class="btn btn-primary btn-sm w-100">
+                                                <i class="fas fa-eye me-1"></i>Detayları İncele
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Sayfalama -->
+                        @if (Model?.Cars?.Count > 6)
+                        {
+                            <div class="pagination-section mt-3">
+                                <nav aria-label="Araç sayfaları">
+                                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                                        <li class="page-item">
+                                            <a class="page-link" href="#" aria-label="Önceki">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                        @if (Model.Cars.Count > 12)
+                                        {
+                                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                        }
+                                        @if (Model.Cars.Count > 18)
+                                        {
+                                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                        }
+                                        <li class="page-item">
+                                            <a class="page-link" href="#" aria-label="Sonraki">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                                <div class="text-center mt-2">
+                                    <small class="text-muted">Toplam @Model.Cars.Count araç bulundu</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Modern Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border-radius: 0 0 20px 20px;
+        margin: -1rem -1rem 1rem -1rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .hero-icon {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    /* Modern Filter Panel */
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.1);
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border: 1px solid rgba(220, 53, 69, 0.1);
+    }
+
+    .filter-header {
+        text-align: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .filter-header h5 {
+        color: #2c3e50;
+        font-weight: 700;
+    }
+
+    .filter-group {
+        margin-bottom: 0.75rem;
+    }
+
+    .filter-label {
+        display: block;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .filter-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .filter-select:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .price-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+        margin: 0;
+    }
+
+    .price-input {
+        padding: 0.5rem;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .price-input:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .filter-buttons {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        padding: 0.875rem 1.5rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .filter-btn-primary {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .filter-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+    }
+
+    .filter-btn-secondary {
+        background: #f8f9fa;
+        color: #6c757d;
+        border: 2px solid #e9ecef;
+    }
+
+    .filter-btn-secondary:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+
+
+    /* Ana Araç Kartları (Sağ Panel) */
+    .cars-main-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.1);
+        padding: 1rem;
+        border: 1px solid rgba(220, 53, 69, 0.1);
+    }
+
+    .cars-grid-main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .car-card-main {
+        background: #f8f9fa;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .car-card-main:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-color: #dc3545;
+    }
+
+    .car-image-main {
+        position: relative;
+        height: 160px;
+        overflow: hidden;
+    }
+
+    .car-image-main img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .car-card-main:hover .car-image-main img {
+        transform: scale(1.05);
+    }
+
+    .car-overlay-main {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .car-card-main:hover .car-overlay-main {
+        opacity: 1;
+    }
+
+    .car-content-main {
+        padding: 1rem;
+    }
+
+    .car-title-main {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0 0 0.75rem 0;
+        line-height: 1.2;
+    }
+
+    .car-specs-main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .spec-item-main {
+        background: white;
+        color: #6c757d;
+        padding: 0.375rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        border: 1px solid #e9ecef;
+    }
+
+    .car-price-main {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .price-amount-main {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #dc3545;
+    }
+
+    .price-period-main {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .car-actions-main .btn {
+        border-radius: 8px;
+        padding: 0.625rem 1rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .car-actions-main .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Sayfalama */
+    .pagination-section {
+        border-top: 1px solid #e9ecef;
+        padding-top: 1rem;
+    }
+
+    .pagination .page-link {
+        color: #dc3545;
+        border-color: #e9ecef;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+
+    .pagination .page-link:hover {
+        color: #c82333;
+        background-color: #f8f9fa;
+        border-color: #e9ecef;
+    }
+
+    /* Sağ Panel Placeholder */
+    .detail-view-placeholder {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.1);
+        min-height: 400px;
+    }
+
+    /* No Cars State */
+    .no-cars {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .no-cars-icon {
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .no-cars h4 {
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .no-cars p {
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .cars-grid-main {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+        
+        .hero-section {
+            margin: -1rem -1rem 1rem -1rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .hero-section h1 {
+            font-size: 2rem;
+        }
+        
+        .filter-card, .cars-main-section {
+            margin-bottom: 0.5rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .price-inputs {
+            grid-template-columns: 1fr;
+        }
+        
+        .cars-grid-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .car-specs-main {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Temizle butonu işlevi
+            $('#clearFilters').click(function() {
+                clearAllFilters();
+            });
+
+            // Tüm filtreleri temizle fonksiyonu
+            function clearAllFilters() {
+                $('#gearFilter').val('');
+                $('#fuelFilter').val('');
+                $('#seatsFilter').val('');
+                $('#minPrice').val('');
+                $('#maxPrice').val('');
+                
+                // Formu gönder (temizlenmiş haliyle)
+                $('#filterForm').submit();
+            }
+
+            // Sıralama değiştiğinde otomatik filtreleme
+            $('#sortSelect').change(function() {
+                var sortValue = $(this).val();
+                var url = new URL(window.location);
+                if (sortValue) {
+                    url.searchParams.set('sort', sortValue);
+                } else {
+                    url.searchParams.delete('sort');
+                }
+                window.location.href = url.toString();
+            });
+
+            // Sayfa yüklendiğinde mevcut sıralama değerini seç
+            var urlParams = new URLSearchParams(window.location.search);
+            var currentSort = urlParams.get('sort');
+            if (currentSort) {
+                $('#sortSelect').val(currentSort);
+            }
+
+            // Form validasyonu
+            $('#filterForm').submit(function(e) {
+                var minPrice = parseInt($('#minPrice').val()) || 0;
+                var maxPrice = parseInt($('#maxPrice').val()) || 999999;
+                
+                if (minPrice > maxPrice) {
+                    e.preventDefault();
+                    alert('Minimum fiyat maksimum fiyattan büyük olamaz!');
+                    return false;
+                }
+            });
+
+            // Fiyat inputlarında sadece sayı girişi
+            $('#minPrice, #maxPrice').on('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+
+            // Responsive tasarım için filtreleri toggle etme (mobil)
+            if (window.innerWidth < 992) {
+                // Mobil cihazlarda filtreleri göster/gizle butonu ekle
+                var toggleBtn = '<button class="btn btn-outline-primary btn-sm mb-3 d-lg-none" type="button" id="toggleFilters">' +
+                               '<i class="fas fa-filter me-1"></i>Filtreleri Göster/Gizle</button>';
+                $('.col-lg-9').prepend(toggleBtn);
+                
+                // Filtreleri başlangıçta gizle
+                $('.col-lg-3').addClass('d-none');
+                
+                // Toggle butonu işlevi
+                $(document).on('click', '#toggleFilters', function() {
+                    $('.col-lg-3').toggleClass('d-none');
+                    var isVisible = !$('.col-lg-3').hasClass('d-none');
+                    $(this).html('<i class="fas fa-filter me-1"></i>' + (isVisible ? 'Filtreleri Gizle' : 'Filtreleri Göster'));
+                });
+            }
+        });
+
+        // ViewBag değerlerini JavaScript'e aktar
+        window.filterValues = {
+            gearType: '@(ViewBag.SelectedGear ?? "")',
+            fuelType: '@(ViewBag.SelectedFuel ?? "")',
+            seats: '@(ViewBag.SelectedSeats ?? "")',
+            minPrice: '@(ViewBag.MinPrice ?? "")',
+            maxPrice: '@(ViewBag.MaxPrice ?? "")',
+            sort: '@(ViewBag.SelectedSort ?? "")'
+        };
+
+        // Filtreleri ViewBag değerlerinden yükle
+        function loadFiltersFromViewBag() {
+            if (window.filterValues.gearType) $('#gearFilter').val(window.filterValues.gearType);
+            if (window.filterValues.fuelType) $('#fuelFilter').val(window.filterValues.fuelType);
+            if (window.filterValues.seats) $('#seatsFilter').val(window.filterValues.seats);
+            if (window.filterValues.minPrice) $('#minPrice').val(window.filterValues.minPrice);
+            if (window.filterValues.maxPrice) $('#maxPrice').val(window.filterValues.maxPrice);
+            if (window.filterValues.sort) $('#sortSelect').val(window.filterValues.sort);
+        }
+
+        // Filtreleri URL'den yükle (sayfa yenilendiğinde korunması için)
+        function loadFiltersFromUrl() {
+            var urlParams = new URLSearchParams(window.location.search);
+            
+            if (urlParams.get('gearType')) $('#gearFilter').val(urlParams.get('gearType'));
+            if (urlParams.get('fuelType')) $('#fuelFilter').val(urlParams.get('fuelType'));
+            if (urlParams.get('seats')) $('#seatsFilter').val(urlParams.get('seats'));
+            if (urlParams.get('minPrice')) $('#minPrice').val(urlParams.get('minPrice'));
+            if (urlParams.get('maxPrice')) $('#maxPrice').val(urlParams.get('maxPrice'));
+        }
+
+        // Sayfa yüklendiğinde filtreleri yükle
+        $(document).ready(function() {
+            loadFiltersFromViewBag();
+            loadFiltersFromUrl();
+        });
+    </script>
+}

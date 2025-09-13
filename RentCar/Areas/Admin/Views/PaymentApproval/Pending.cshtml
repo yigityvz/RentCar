@@ -1,0 +1,213 @@
+@{
+    ViewData["Title"] = "Bekleyen Ödemeler";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-header">
+    <div class="d-flex align-items-center">
+        <div class="me-auto">
+            <h4 class="page-title">Bekleyen Ödemeler</h4>
+            <small class="text-muted">Onay bekleyen ödeme işlemleri</small>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-full">
+        <div class="row">
+            <div class="col-12">
+                <div class="box">
+                    <div class="box-header with-border">
+                        <h4 class="box-title">
+                            <i class="fas fa-clock text-warning me-2"></i>
+                            Onay Bekleyen Ödemeler
+                        </h4>
+                    </div>
+                    <div class="box-body">
+                        @if (Model != null && Model.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Rezervasyon</th>
+                                            <th>Araç</th>
+                                            <th>Şube</th>
+                                            <th>Tarih</th>
+                                            <th>Tutar</th>
+                                            <th>Durum</th>
+                                            <th>İşlemler</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (dynamic payment in Model)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <span class="badge bg-primary">#@payment.Id</span>
+                                                </td>
+                                                <td>
+                                                    <strong>#@payment.ReservationId</strong><br>
+                                                    <small class="text-muted">
+                                                        @payment.StartAt.ToString("dd.MM.yyyy") - @payment.EndAt.ToString("dd.MM.yyyy")
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <strong>@payment.Brand @payment.Model</strong><br>
+                                                    <small class="text-muted">@payment.Plate</small>
+                                                </td>
+                                                <td>
+                                                    <strong>@payment.BranchName</strong><br>
+                                                    <small class="text-muted">@payment.City</small>
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted">
+                                                        @payment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success fs-6">
+                                                        ₺@payment.PriceTotal.ToString("N2")
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (payment.Status == "Init")
+                                                    {
+                                                        <span class="badge bg-warning">Başlatıldı</span>
+                                                    }
+                                                    else if (payment.Status == "Pending")
+                                                    {
+                                                        <span class="badge bg-info">Bekliyor</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">@payment.Status</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="@Url.Action("Details", "PaymentApproval", new { area = "Admin", id = payment.Id })" 
+                                                           class="btn btn-sm btn-outline-info" title="Detaylar">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <button type="button" class="btn btn-sm btn-outline-success" 
+                                                                onclick="approvePayment(@payment.Id)" title="Onayla">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                                onclick="rejectPayment(@payment.Id)" title="Reddet">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                <h5 class="text-muted">Bekleyen ödeme bulunmuyor</h5>
+                                <p class="text-muted">Tüm ödemeler onaylanmış veya işlenmiş.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Onay Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle text-success me-2"></i>
+                    Ödeme Onayla
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu ödemeyi onaylamak istediğinizden emin misiniz?</p>
+                <p class="text-muted small">Onaylandıktan sonra rezervasyon aktif hale gelecektir.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form id="approveForm" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="approvePaymentId" name="paymentId" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Onayla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Red Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-times-circle text-danger me-2"></i>
+                    Ödeme Reddet
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="rejectReason" class="form-label">Red Nedeni</label>
+                    <textarea class="form-control" id="rejectReason" name="reason" rows="3" 
+                              placeholder="Ödeme neden reddedildi?" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form id="rejectForm" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="rejectPaymentId" name="paymentId" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times me-2"></i>Reddet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function approvePayment(paymentId) {
+            document.getElementById('approvePaymentId').value = paymentId;
+            const modal = new bootstrap.Modal(document.getElementById('approveModal'));
+            modal.show();
+        }
+
+        function rejectPayment(paymentId) {
+            document.getElementById('rejectPaymentId').value = paymentId;
+            const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+            modal.show();
+        }
+
+        // Form submit işlemleri
+        document.getElementById('approveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.action = '@Url.Action("Approve", "PaymentApproval", new { area = "Admin" })';
+            this.submit();
+        });
+
+        document.getElementById('rejectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.action = '@Url.Action("Reject", "PaymentApproval", new { area = "Admin" })';
+            this.submit();
+        });
+    </script>
+}

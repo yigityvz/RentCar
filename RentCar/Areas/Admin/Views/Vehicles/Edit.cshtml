@@ -1,0 +1,396 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using RentCar.Areas.Admin.Models
+@model VehicleEditVm
+
+@{
+    ViewData["Title"] = "Araç Düzenle";
+    // ViewBag.Branches => IEnumerable<SelectListItem> (Id, Name)
+    // ViewBag.Images   => IEnumerable<VehicleImageAdminVm> (Id, VehicleId, PathOrUrl, IsCover, SortOrder)
+}
+
+<section class="container content-wrapper">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="mb-0 fs-4">
+                        <i class="fas fa-edit me-2"></i>Araç Düzenle
+                    </h1>
+                </div>
+                <div class="card-body p-4">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- ARAÇ BİLGİLERİ -->
+    <form asp-area="Admin" asp-controller="Vehicles" asp-action="Edit" method="post" class="stack-sm" id="vehicleEditForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Plate" class="form-label"></label>
+                    <input asp-for="Plate" class="form-control" />
+                    <span asp-validation-for="Plate" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Brand" class="form-label"></label>
+                    <input asp-for="Brand" class="form-control" />
+                    <span asp-validation-for="Brand" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Model" class="form-label"></label>
+                    <input asp-for="Model" class="form-control" />
+                    <span asp-validation-for="Model" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Year" class="form-label"></label>
+                    <input asp-for="Year" type="number" class="form-control" min="1990" max="2100" />
+                    <span asp-validation-for="Year" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="GearType" class="form-label">Vites</label>
+                    <select asp-for="GearType" class="form-select">
+                        <option value="">Seçiniz</option>
+                        <option value="Manuel">Manuel</option>
+                        <option value="Otomatik">Otomatik</option>
+                    </select>
+                    <span asp-validation-for="GearType" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="FuelType" class="form-label">Yakıt</label>
+                    <select asp-for="FuelType" class="form-select">
+                        <option value="">Seçiniz</option>
+                        <option value="Benzin">Benzin</option>
+                        <option value="Dizel">Dizel</option>
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Elektrik">Elektrik</option>
+                    </select>
+                    <span asp-validation-for="FuelType" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Seats" class="form-label">Koltuk</label>
+                    <input asp-for="Seats" type="number" min="2" max="9" class="form-control" />
+                    <span asp-validation-for="GearType" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DailyPrice" class="form-label">Günlük Fiyat</label>
+                    <input asp-for="DailyPrice" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="DailyPrice" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CurrentBranchId" class="form-label">Şube</label>
+                    <select asp-for="CurrentBranchId" class="form-select"
+                            asp-items="(IEnumerable<SelectListItem>)ViewBag.Branches"></select>
+                    <span asp-validation-for="CurrentBranchId" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+            <div class="form-group mt-3">
+                <label asp-for="Status" class="form-label fw-semibold">Durum</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Aktif</option>
+                    <option value="Inactive">Pasif</option>
+                    <option value="Servicing">Serviste</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary" id="btnSaveVehicle">Kaydet</button>
+                <a asp-area="Admin" asp-controller="Vehicles" asp-action="Index" class="btn btn-secondary">Geri</a>
+            </div>
+        </form>
+
+    <hr class="my-4" />
+
+    <!-- GÖRSELLER -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="fas fa-images me-2 text-primary"></i>Araç Görselleri
+            </h5>
+        </div>
+        <div class="card-body">
+            <!-- Yeni Görsel Yükleme -->
+            <form asp-area="Admin" asp-controller="Vehicles" asp-action="UploadImage"
+                  method="post" enctype="multipart/form-data" class="mb-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="file" class="form-label fw-semibold">
+                            <i class="fas fa-upload me-2 text-success"></i>Görsel Seç
+                        </label>
+                        <input type="file" name="file" id="file" class="form-control" 
+                               accept="image/*" onchange="previewImage(this)" />
+                        <small class="text-muted">JPG, PNG, WebP, GIF (Max: 25MB)</small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="isCover" class="form-label fw-semibold">
+                            <i class="fas fa-star me-2 text-warning"></i>Kapak Görseli
+                        </label>
+                        <select name="isCover" id="isCover" class="form-select">
+                            <option value="false">Hayır</option>
+                            <option value="true">Evet, Kapak Olsun</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success w-100" id="btnUpload">
+                            <i class="fas fa-upload me-2"></i>Yükle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Önizleme -->
+                <div id="imagePreview" class="mt-3" style="display: none;">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <img id="preview" src="#" alt="Önizleme" 
+                                 class="img-fluid rounded" style="max-height: 200px; max-width: 100%;" />
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+        <!-- Var Olan Görseller -->
+        <hr class="my-4">
+        <div class="row align-items-center mb-3">
+            <div class="col">
+                <h6 class="fw-semibold mb-0">
+                    <i class="fas fa-images me-2 text-info"></i>Mevcut Görseller
+                </h6>
+            </div>
+            @if (ViewBag.Images is IEnumerable<VehicleImageAdminVm> imageList && imageList.Any())
+            {
+                <div class="col-auto">
+                    <small class="text-muted">@imageList.Count() adet görsel</small>
+                </div>
+            }
+        </div>
+        
+        @if (ViewBag.Images is IEnumerable<VehicleImageAdminVm> images && images.Any())
+        {
+            <div class="row g-3">
+                @foreach (var img in images.OrderByDescending(x => x.IsCover).ThenBy(x => x.SortOrder))
+                {
+                                         <div class="col-sm-6 col-md-4 col-lg-3">
+                         <div class="card border-0 shadow-sm" style="min-height: 280px;">
+                            <div class="position-relative">
+                                                                 <img src="@(string.IsNullOrEmpty(img.PathOrUrl) ? "/img/no-image.png" : img.PathOrUrl)"
+                                      alt="Araç Görseli"
+                                      class="card-img-top rounded-top" 
+                                      style="height: 140px; width: 100%; object-fit: cover;" />
+                                
+                                @if (img.IsCover)
+                                {
+                                    <div class="position-absolute top-0 start-0 m-2">
+                                        <span class="badge bg-warning text-dark fw-bold">
+                                            <i class="fas fa-star me-1"></i>KAPAK
+                                        </span>
+                                    </div>
+                                }
+                                
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <small class="badge bg-dark bg-opacity-75">
+                                        #@img.SortOrder
+                                    </small>
+                                </div>
+                            </div>
+                            
+                                                        <div class="card-body p-4">
+                                <div class="d-flex gap-2">
+                                    @if (!img.IsCover)
+                                    {
+                                        <button type="button" class="btn btn-warning btn-sm" title="Kapak Yap" 
+                                                onclick="makeCover(@Model.Id, @img.Id)">
+                                            <i class="fas fa-star me-1"></i>Kapak Yap
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="btn btn-success btn-sm disabled">
+                                            <i class="fas fa-check me-1"></i>Kapak
+                                        </div>
+                                    }
+
+                                    <button type="button" class="btn btn-danger btn-sm" title="Sil" 
+                                            onclick="deleteImage(@Model.Id, @img.Id, '@img.PathOrUrl')">
+                                            <i class="fas fa-trash me-1"></i>Sil
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="fas fa-images fa-4x text-muted"></i>
+                </div>
+                <h6 class="text-muted mb-2">Henüz Görsel Yok</h6>
+                <p class="text-muted mb-0">Bu araca ait görsel bulunmuyor.</p>
+                <small class="text-muted">Yukarıdaki formu kullanarak görsel yükleyebilirsiniz.</small>
+            </div>
+        }
+        </div>
+    </div>
+</div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Form çift submit'i engelle
+        (function(){
+            const form = document.getElementById('vehicleEditForm');
+            const btn = document.getElementById('btnSaveVehicle');
+            if(form && btn){
+                form.addEventListener('submit', function(){
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...';
+                });
+            }
+        })();
+
+        // Görsel önizleme fonksiyonu
+        function previewImage(input) {
+            const preview = document.getElementById('preview');
+            const previewContainer = document.getElementById('imagePreview');
+            
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                
+                // Dosya boyutu kontrolü (25MB)
+                if (file.size > 25 * 1024 * 1024) {
+                    alert('Dosya boyutu 25MB\'dan küçük olmalıdır.');
+                    input.value = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+                
+                // Dosya tipi kontrolü
+                if (!file.type.startsWith('image/')) {
+                    alert('Lütfen geçerli bir resim dosyası seçin.');
+                    input.value = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
+        // Yükleme formunda çift tıklamayı engelle
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadForm = document.querySelector('form[action*="UploadImage"]');
+            const uploadBtn = document.getElementById('btnUpload');
+            
+            if (uploadForm && uploadBtn) {
+                uploadForm.addEventListener('submit', function() {
+                    uploadBtn.disabled = true;
+                    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Yükleniyor...';
+                });
+            }
+        });
+        
+        // Görsel modal fonksiyonu - basitleştirilmiş
+        function showImageModal(imageSrc) {
+            // Basit alert ile göster
+            alert('Görsel: ' + imageSrc);
+        }
+
+        // Kapak görsel yapma fonksiyonu
+        function makeCover(vehicleId, imageId) {
+            if (confirm('Bu görseli kapak görseli yapmak istediğinizden emin misiniz?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("MakeCover", "Vehicles", new { area = "Admin" })';
+                
+                const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                const vehicleIdInput = document.createElement('input');
+                vehicleIdInput.type = 'hidden';
+                vehicleIdInput.name = 'vehicleId';
+                vehicleIdInput.value = vehicleId;
+                
+                const imageIdInput = document.createElement('input');
+                imageIdInput.type = 'hidden';
+                imageIdInput.name = 'imageId';
+                imageIdInput.value = imageId;
+                
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '__RequestVerificationToken';
+                csrfInput.value = csrfToken;
+                
+                form.appendChild(vehicleIdInput);
+                form.appendChild(imageIdInput);
+                form.appendChild(csrfInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Görsel silme fonksiyonu
+        function deleteImage(vehicleId, imageId, path) {
+            if (confirm('Bu görseli silmek istediğinizden emin misiniz?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("DeleteImage", "Vehicles", new { area = "Admin" })';
+                
+                const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                const vehicleIdInput = document.createElement('input');
+                vehicleIdInput.type = 'hidden';
+                vehicleIdInput.name = 'vehicleId';
+                vehicleIdInput.name = 'vehicleId';
+                vehicleIdInput.value = vehicleId;
+                
+                const imageIdInput = document.createElement('input');
+                imageIdInput.type = 'hidden';
+                imageIdInput.name = 'imageId';
+                imageIdInput.value = imageId;
+                
+                const pathInput = document.createElement('input');
+                pathInput.type = 'hidden';
+                pathInput.name = 'path';
+                pathInput.value = path;
+                
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '__RequestVerificationToken';
+                csrfInput.value = csrfToken;
+                
+                form.appendChild(vehicleIdInput);
+                form.appendChild(imageIdInput);
+                form.appendChild(pathInput);
+                form.appendChild(csrfInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

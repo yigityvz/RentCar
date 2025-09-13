@@ -1,0 +1,160 @@
+@model IEnumerable<RentCar.Web.Domain.Reservation>
+
+@{
+    ViewData["Title"] = "Bekleyen Onaylar";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="box">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fas fa-clock text-warning me-2"></i>Bekleyen Rezervasyon Onayları
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <a href="@Url.Action("Index", "Reservations", new { area = "Admin" })" class="btn btn-primary btn-sm">
+                            <i class="fas fa-list me-1"></i> Tüm Rezervasyonlar
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-4">
+                            <div class="text-success mb-3">
+                                <i class="fas fa-check-circle fa-3x"></i>
+                            </div>
+                            <h4 class="text-success">Bekleyen onay bulunmuyor!</h4>
+                            <p class="text-muted">Tüm rezervasyonlar onaylandı veya reddedildi.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Müşteri</th>
+                                        <th>Araç</th>
+                                        <th>Başlangıç</th>
+                                        <th>Bitiş</th>
+                                        <th>Fiyat</th>
+                                        <th>Durum</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var reservation in Model)
+                                    {
+                                        <tr>
+                                            <td>@reservation.Id</td>
+                                            <td>Müşteri #@reservation.UserId</td>
+                                            <td>@(reservation.Vehicle?.Brand ?? "Bilinmiyor") @(reservation.Vehicle?.Model ?? "")</td>
+                                            <td>@reservation.StartAt.ToString("dd.MM.yyyy")</td>
+                                            <td>@reservation.EndAt.ToString("dd.MM.yyyy")</td>
+                                            <td>₺@reservation.PriceTotal.ToString("N2")</td>
+                                            <td>
+                                                <span class="label label-warning">Bekliyor</span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-success btn-sm" onclick="approveReservation(@reservation.Id)">
+                                                        <i class="fas fa-check"></i> Onayla
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="rejectReservation(@reservation.Id)">
+                                                        <i class="fas fa-times"></i> Reddet
+                                                    </button>
+                                                    <a href="@Url.Action("Details", "Reservations", new { area = "Admin", id = reservation.Id })" class="btn btn-info btn-sm">
+                                                        <i class="fas fa-eye"></i> Detay
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Basit Rejection Modal -->
+<div class="modal fade" id="rejectionModal" tabindex="-1" aria-labelledby="rejectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectionModalLabel">Rezervasyon Reddetme</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="rejectionForm" method="post">
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <strong>Dikkat:</strong> Bu işlem geri alınamaz.
+                    </div>
+                    <div class="form-group">
+                        <label for="rejectionReason">Red Nedeni</label>
+                        <textarea class="form-control" id="rejectionReason" name="reason" rows="3" 
+                                  placeholder="Rezervasyonu neden reddettiğinizi belirtin..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-danger">Reddet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function approveReservation(id) {
+            if (confirm('Bu rezervasyonu onaylamak istediğinizden emin misiniz?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("Approve", "Reservations", new { area = "Admin" })';
+                
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'id';
+                input.value = id;
+                
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function rejectReservation(id) {
+            const modal = new bootstrap.Modal(document.getElementById('rejectionModal'));
+            const form = document.getElementById('rejectionForm');
+            
+            form.action = '@Url.Action("Reject", "Reservations", new { area = "Admin" })';
+            
+            // ID'yi form'a ekle
+            let idInput = form.querySelector('input[name="id"]');
+            if (!idInput) {
+                idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                form.appendChild(idInput);
+            }
+            idInput.value = id;
+            
+            modal.show();
+        }
+
+        // Form submit olduktan sonra modal'ı kapat
+        document.getElementById('rejectionForm').addEventListener('submit', function() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('rejectionModal'));
+            modal.hide();
+        });
+    </script>
+}

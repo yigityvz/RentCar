@@ -1,0 +1,1810 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var cities = ViewBag.Cities as List<string>;
+    bool isAuth = User.Identity?.IsAuthenticated ?? false;
+
+}
+
+<section id="home-hero" class="hero-wrap">
+    <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="hero-frame">
+                    <img src="/Assets/carola/images/bg4.jpg" alt="Uygun Fiyatlı Araçları Keşfet" />
+                    <div class="overlay"></div>
+                    <div class="hero-caption container">
+                        <span class="eyebrow">KAMPANYALAR</span>
+                        <h1>Her Bütçeye<br />Uygun Seçenekler</h1>
+                        <p>Günlük, haftalık, aylık kiralamada özel fiyatlar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="hero-frame">
+                    <img src="/Assets/carola/images/bg5.png" alt="Tek Tıkla Yola Çık" />
+                    <div class="overlay"></div>
+                    <div class="hero-caption container">
+                        <span class="eyebrow">HIZLI REZERVASYON</span>
+                        <h1>Tek Tıkla<br />Yola Çık</h1>
+                        <p>Geniş araç filosu, anında rezervasyon.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="hero-frame">
+                    <img src="/Assets/carola/images/bg6.jpg" alt="Her Bütçeye Uygun Seçenekler" />
+                    <div class="overlay"></div>
+                    <div class="hero-caption container">
+                        <span class="eyebrow">ARAÇ KİRALAMA</span>
+                        <h1>Keyifli<br />Sürüş Deneyimi</h1>
+                        <p>Uygun fiyatlı, güvenli, konforlu araçlar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</section>
+
+<!-- === YATAY REZERVASYON KUTUSU (tek satır) === -->
+<section class="container">
+    <form asp-area="Web" asp-controller="Reservations" asp-action="Search" method="get"
+          class="booking-bar bg-white rounded-4 shadow-sm p-3 p-lg-4">
+        <div class="row g-3 align-items-end">
+            <!-- Şehir -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label fw-600 mb-1">Şehir</label>
+                <select id="citySelect" name="city" class="form-select w-100">
+                    <option value="" selected>Şehir seçin</option>
+                    @foreach (var c in (IEnumerable<string>)ViewBag.Cities ?? Enumerable.Empty<string>())
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <label class="form-label fw-600 mb-1">Şube</label>
+            <select id="branchSelect" name="branchId" class="form-select">
+                <option value="">Önce şehir seçin</option>
+            </select>
+        </div>
+
+        <!-- Alış -->
+        <div class="col-12 col-md-6 col-lg-2">
+            <label class="form-label fw-600 mb-1">Alış Tarihi</label>
+            <input type="datetime-local" name="pickup" class="form-control" />
+        </div>
+
+        <!-- Bırakış -->
+        <div class="col-12 col-md-6 col-lg-2">
+            <label class="form-label fw-600 mb-1">Bırakış Tarihi</label>
+            <input type="datetime-local" name="dropoff" class="form-control" />
+        </div>
+
+        <!-- Buton -->
+        <div class="col-12 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-primary h-100">Araç Ara</button>
+        </div>
+        
+    </form>
+
+    @section Scripts{
+        <script>
+            // Şubeleri dolduran kod (daha önce verdiğimle aynı)
+            const branches = JSON.parse('@Html.Raw(ViewBag.BranchesJson ?? "[]")');
+            const $city   = document.getElementById('citySelect');
+            const $branch = document.getElementById('branchSelect');
+
+            function fillBranches(city) {
+              $branch.innerHTML = '';
+              const def = document.createElement('option');
+              def.value = '';
+              def.textContent = city ? 'Şube seçin' : 'Önce şehir seçin';
+              $branch.appendChild(def);
+
+              if (!city) return;
+              branches
+                .filter(b => b.City === city)
+                .sort((a,b) => a.Name.localeCompare(b.Name))
+                .forEach(b => {
+                  const opt = document.createElement('option');
+                  opt.value = b.Id;
+                  opt.textContent = `${b.City} / ${b.Name}`;
+                  $branch.appendChild(opt);
+                });
+            }
+
+            $city.addEventListener('change', () => fillBranches($city.value));
+            fillBranches($city.value);
+        </script>
+    }
+
+</section>
+
+<!-- === Sayfaya özel stiller === -->
+<style>
+    /* === MODERN HİZMETLERİM STİLLERİ === */
+    
+    .modern-services-section {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 20%, #dc2626 40%, #ef4444 60%, #f87171 80%, #fca5a5 100%);
+        padding: 6rem 0;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .modern-services-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(220,38,38,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.5;
+    }
+    
+    .services-header {
+        position: relative;
+        z-index: 2;
+        margin-bottom: 4rem;
+    }
+    
+    .services-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.95);
+        color: #dc2626;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .services-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: white;
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .services-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.7;
+        font-weight: 500;
+    }
+    
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .service-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+    }
+    
+    .service-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #dc2626, #b91c1c, #dc2626);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+        border-color: rgba(255, 255, 255, 0.8);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    .service-card:hover .service-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 20px 40px rgba(220, 38, 38, 0.3);
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+    }
+    
+    .service-card:hover::before {
+        opacity: 1;
+    }
+    
+    .service-icon {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #dc2626;
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        border: 3px solid rgba(255, 255, 255, 0.8);
+        transition: all 0.3s ease;
+    }
+    
+    .service-card h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+    
+    .service-card p {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .service-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .feature-tag {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .service-card:hover .feature-tag {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(220, 38, 38, 0.4);
+    }
+    
+    /* === MODERN WHY CHOOSE US STİLLERİ === */
+    
+    .modern-why-choose-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+        padding: 6rem 0;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modern-why-choose-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain2" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(220,38,38,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain2)"/></svg>');
+        opacity: 0.4;
+    }
+    
+    .why-choose-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .why-choose-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+    
+    .why-choose-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 35px rgba(220, 38, 38, 0.4);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .why-choose-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: white;
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .why-choose-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.7;
+        font-weight: 500;
+    }
+    
+    .why-choose-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2.5rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .why-choose-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .why-choose-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #dc2626, #b91c1c, #dc2626);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .why-choose-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+        border-color: rgba(255, 255, 255, 0.8);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    .why-choose-card:hover::before {
+        opacity: 1;
+    }
+    
+    .why-choose-icon {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+        margin: 0 auto 2rem;
+        box-shadow: 0 15px 35px rgba(220, 38, 38, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .why-choose-card:hover .why-choose-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 20px 40px rgba(220, 38, 38, 0.4);
+    }
+    
+    .why-choose-card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+    
+    .why-choose-card-text {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .why-choose-feature {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-block;
+    }
+    
+    .why-choose-card:hover .why-choose-feature {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(220, 38, 38, 0.4);
+    }
+    
+    /* === MODERN İLETİŞİM STİLLERİ === */
+    
+    .modern-contact-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        padding: 5rem 0;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-contact-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .contact-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: end;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .contact-header {
+        margin-bottom: 3rem;
+    }
+    
+    .contact-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(220, 38, 38, 0.2);
+        color: #fca5a5;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+    
+    .contact-header h3 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+    
+    .contact-header p {
+        font-size: 1.1rem;
+        color: #cbd5e1;
+        line-height: 1.6;
+    }
+    
+    .contact-items {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+    
+    .contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .contact-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(10px);
+    }
+    
+    .contact-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    
+    .contact-details h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #f1f5f9;
+    }
+    
+    .contact-details p,
+    .contact-details a {
+        color: #cbd5e1;
+        text-decoration: none;
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    .contact-details a:hover {
+        color: #fca5a5;
+    }
+    
+    .contact-map {
+        position: relative;
+        margin-top: 2rem;
+    }
+    
+    .map-container {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        border: 3px solid rgba(220, 38, 38, 0.3);
+        max-height: 320px;
+    }
+    
+    .map-container iframe {
+        width: 100%;
+        height: 300px;
+        border: none;
+    }
+    
+    /* === MODERN FOOTER STİLLERİ === */
+    
+    .modern-footer {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: white;
+        padding: 4rem 0 2rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-footer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(220,38,38,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .footer-content {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 4rem;
+        margin-bottom: 3rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .footer-brand {
+        max-width: 300px;
+    }
+    
+    .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #dc2626;
+        margin-bottom: 1rem;
+    }
+    
+    .footer-logo i {
+        font-size: 2.5rem;
+    }
+    
+    .footer-brand p {
+        color: #cbd5e1;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    
+    .social-links {
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .social-link {
+        width: 45px;
+        height: 45px;
+        background: rgba(220, 38, 38, 0.2);
+        color: #fca5a5;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+    
+    .social-link:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-3px);
+    }
+    
+    .footer-links {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+    
+    .footer-section h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: #f1f5f9;
+    }
+    
+    .footer-section ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .footer-section li {
+        margin-bottom: 0.75rem;
+    }
+    
+    .footer-section a {
+        color: #cbd5e1;
+        text-decoration: none;
+        transition: color 0.3s ease;
+        font-size: 0.95rem;
+    }
+    
+    .footer-section a:hover {
+        color: #fca5a5;
+    }
+    
+    .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .footer-bottom-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .footer-bottom p {
+        color: #94a3b8;
+        margin: 0;
+    }
+    
+    .footer-bottom-links {
+        display: flex;
+        gap: 2rem;
+    }
+    
+    .footer-bottom-links a {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s ease;
+    }
+    
+    .footer-bottom-links a:hover {
+        color: #fca5a5;
+    }
+    
+    /* === RESPONSIVE TASARIM === */
+    
+    @@media (max-width: 992px) {
+        .contact-content {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+        
+        .footer-content {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+        
+        .footer-links {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @@media (max-width: 768px) {
+        .services-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .services-title {
+            font-size: 2.5rem;
+        }
+        
+        .contact-header h3 {
+            font-size: 2rem;
+        }
+        
+        .footer-links {
+            grid-template-columns: 1fr;
+        }
+        
+        .footer-bottom-content {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+    
+    @@media (max-width: 576px) {
+        .modern-services-section,
+        .modern-contact-section {
+            padding: 3rem 0;
+        }
+        
+        .services-title {
+            font-size: 2rem;
+        }
+        
+        .contact-header h3 {
+            font-size: 1.8rem;
+        }
+        
+        .service-card {
+            padding: 2rem 1.5rem;
+        }
+        
+        .contact-item {
+            padding: 1rem;
+        }
+    }
+    #citySelect, #branchSelect {
+        width: 100% !important;
+        min-width: 220px; /* istersen düşük breakpoint’te kaldırılabilir */
+    }
+
+    .hero-wrap {
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+    }
+    /* tam ekran */
+    #heroCarousel, .carousel-inner, .carousel-item {
+        height: 100%;
+    }
+    /* her slayt aynı yükseklik */
+    .hero-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-frame > img {
+        width: 100%;
+        height: 100%;
+        object-fit : cover; 
+        object-position: center center;
+        }
+
+    .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,.45);
+        z-index: 1;
+    }
+
+    .hero-caption {
+        position: absolute;
+        left: 6vw; /* soldan sabit boşluk */
+        bottom: 14vh; /* alttan sabit boşluk -> buton/yazı zıplamaz */
+        transform: none; /* top:50% vs yok -> hep aynı hizada */
+        color: #fff;
+        max-width: min(720px, 86vw);
+        z-index: 2;
+        text-align: left;
+    }
+
+        .hero-caption .eyebrow {
+            font-size: clamp(12px,1.2vw,14px);
+            font-weight: 800;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: #ffffff; /* tam beyaz */
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.9);
+        }
+
+        .hero-caption h1 {
+            font-size: clamp(32px,5.2vw,72px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin: .35rem 0 .5rem 0;
+            color: #ffffff; /* beyaz */
+            text-shadow: 3px 3px 10px rgba(0,0,0,1); /* güçlü gölge */
+        }
+
+        .hero-caption p {
+            font-size: clamp(15px,1.6vw,20px);
+            margin: 0;
+            color: #f8f8f8; /* hafif kırık beyaz */
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.9);
+        }
+
+    .carousel-control-prev, .carousel-control-next,
+    .carousel-indicators {
+        z-index: 3;
+    }
+
+    .slider {
+        position: relative;
+        width: 100%;
+        height: 100vh; /* ekran yüksekliği */
+        overflow: hidden;
+    }
+
+        /* Slide içindeki resimler */
+        .slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* görseli kırp ama yüksekliği sabit tut */
+        }
+
+        /* Overlay (karartma) */
+        .slider::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.45); /* koyu overlay */
+            z-index: 1;
+        }
+
+    /* Yazılar */
+    .slider-content {
+        position: absolute;
+        left: 50px;
+        bottom: 100px;
+        color: #fff;
+        z-index: 2;
+    }
+
+        .slider-content h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .slider-content p {
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+    /* Rezervasyon kutusu yan yana */
+    .booking-bar {
+        display: flex;
+        align-items: end;
+        gap: 14px;
+        flex-wrap: nowrap;
+        background: #fff;
+        border: 1px solid rgba(0,0,0,.08);
+        border-radius: 14px;
+        padding: clamp(12px, 1.8vw, 18px);
+        margin-top: clamp(12px, 3vw, 24px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.06);
+        position: relative;
+        z-index: 5; /* her zaman slider üstünde */
+    }
+
+        .booking-bar .bb-item {
+            flex: 1 1 240px;
+            margin: 0;
+        }
+
+        .booking-bar .bb-submit {
+            flex: 0 0 180px;
+        }
+
+        .booking-bar .form-label {
+            margin-bottom: .35rem;
+            font-weight: 600;
+        }
+</style>
+
+
+
+<!-- Brand Section -->
+<section class="brand-section pt_120 pb_120">
+    <div class="container">
+        <div class="section-title-box">
+            <div class="section-title">
+                <span class="sub-title">Markalar</span>
+                <h2 class="title">Öne Çıkan Markalar</h2>
+            </div>
+        </div>
+        <div class="brand-outer-box">
+            <div class="single-brand-item" onclick="goToBrandCars('Audi')" style="cursor: pointer;">
+                <div class="brand-image"><img src="/Assets/carola/assets/images/brands/audi.png" alt="Audi"></div>
+                <div class="brand-title"><h6>Audi</h6></div>
+            </div>
+            <div class="single-brand-item" onclick="goToBrandCars('BMW')" style="cursor: pointer;">
+                <div class="brand-image"><img src="/Assets/carola/assets/images/brands/bmw.png" alt="BMW"></div>
+                <div class="brand-title"><h6>BMW</h6></div>
+            </div>
+            <div class="single-brand-item" onclick="goToBrandCars('Mercedes-Benz')" style="cursor: pointer;">
+                <div class="brand-image"><img src="/Assets/carola/assets/images/brands/mercedes-benz.png" alt="Mercedes-Benz"></div>
+                <div class="brand-title"><h6>Mercedes-Benz</h6></div>
+            </div>
+            <div class="single-brand-item" onclick="goToBrandCars('Tesla')" style="cursor: pointer;">
+                <div class="brand-image"><img src="/Assets/carola/assets/images/brands/tesla-motors.png" alt="Tesla"></div>
+                <div class="brand-title"><h6>Tesla</h6></div>
+            </div>
+            <div class="single-brand-item" onclick="goToBrandCars('Volkswagen')" style="cursor: pointer;">
+                <div class="brand-image"><img src="/Assets/carola/assets/images/brands/volkswagen.png" alt="Volkswagen"></div>
+                <div class="brand-title"><h6>Volkswagen</h6></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Divider -->
+<section class="divider"><div class="container"><div class="border-divider"></div></div></section>
+
+<!-- Modern Why Choose Us Section -->
+<section class="modern-why-choose-section">
+    <div class="container">
+        <div class="why-choose-content">
+            <div class="why-choose-header">
+                <div class="why-choose-badge">
+                    <i class="fas fa-star"></i>
+                    Neden Biz?
+                </div>
+                <h2 class="why-choose-title">Kendi Sürüş Tarzınla Dünyayı Keşfet</h2>
+                <p class="why-choose-subtitle">Premium araç kiralama deneyimi ile özgürlüğün tadını çıkar</p>
+            </div>
+            
+            <div class="why-choose-grid">
+                <div class="why-choose-card">
+                    <div class="why-choose-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3 class="why-choose-card-title">Ücretsiz Teslim & İade</h3>
+                    <p class="why-choose-card-text">Şehrinizde ücretsiz teslim ve iade imkanı ile konforlu hizmet.</p>
+                    <div class="why-choose-feature">🚚 Teslimat</div>
+                </div>
+                
+                <div class="why-choose-card">
+                    <div class="why-choose-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3 class="why-choose-card-title">7/24 Yol Yardım</h3>
+                    <p class="why-choose-card-text">Her zaman yanınızda destek ekibimiz ile güvenli yolculuk.</p>
+                    <div class="why-choose-feature">🆘 Destek</div>
+                </div>
+                
+                <div class="why-choose-card">
+                    <div class="why-choose-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="why-choose-card-title">Tam Sigorta Kapsamı</h3>
+                    <p class="why-choose-card-text">Kapsamlı sigorta ile endişesiz ve güvenli sürüş deneyimi.</p>
+                    <div class="why-choose-feature">🛡️ Güvenlik</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Featured Cars Section -->
+<section class="featured-car-section pt_120 pb_90">
+    <div class="container">
+        <div class="section-title centred mb_60">
+            <span class="sub-title">Öne Çıkanlar</span>
+            <h2 class="title">Öne Çıkan Araçlar</h2>
+        </div>
+        <div class="owl-carousel owl_nav_one theme_carousel owl-theme" data-options='{"loop": true, "margin": 30, "autoheight":true, "lazyload":true, "nav": true, "dots": false, "autoplay": true, "autoplayTimeout": 7000, "smartSpeed": 1800, "responsive":{ "0" :{ "items": "1" }, "768" :{ "items" : "2" } , "1000":{ "items" : "3" }}}'>
+            @if (Model.FeaturedCars != null && Model.FeaturedCars.Count > 0)
+            {
+                int count = 0;
+                var carImages = new[] {
+                    "/Assets/carola/images/popular-car/popular-car-1.jpg",
+                    "/Assets/carola/images/popular-car/popular-car-2.jpg",
+                    "/Assets/carola/images/popular-car/popular-car-3.jpg",
+                    "/Assets/carola/images/popular-car/popular-car-4.jpg",
+                    "/Assets/carola/images/popular-car/popular-car-5.jpg",
+                    "/Assets/carola/images/popular-car/popular-car-6.jpg"
+                };
+                var imageIndex = 0;
+                
+                foreach (var car in Model.FeaturedCars)
+                {
+                    if (count >= 6) break;
+                    count++;
+                    
+                    var carImage = !string.IsNullOrEmpty(car.CoverUrl) ? car.CoverUrl : carImages[imageIndex % carImages.Length];
+                    imageIndex++;
+                    
+                        <div class="single-featured-car-block">
+                            <div class="single-featured-car-image">
+                                <a href="@Url.Action("Details", "Cars", new { area = "Web", id = car.Id })">
+                                    <img src="@carImage" alt="@car.Brand @car.Model">
+                                </a>
+                                <div class="single-featured-car-rent-per-day"><span>₺@car.DailyPrice.ToString("N0")</span>/ Gün</div>
+                            </div>
+                            <div class="single-featured-car-content">
+                                <div class="single-featured-car-rating"><i class="icon-9"></i>4.8</div>
+                                <h5 class="single-featured-car-title">
+                                    <a href="@Url.Action("Details", "Cars", new { area = "Web", id = car.Id })">@car.Brand @car.Model</a>
+                                </h5>
+                                <p class="single-featured-car-text">Modern tasarım, güvenli ve konforlu sürüş deneyimi.</p>
+                                <div class="border-divider"></div>
+                                <ul class="single-featured-car-info">
+                                                                            <li><i class="icon-6"></i>Kapı: 5 Kapı</li>
+                                        <li><i class="icon-7"></i>Bagaj: Geniş</li>
+                                        <li><i class="icon-8"></i>Yolcu: 5 Kişi</li>
+                                </ul>
+                                <div class="single-featured-car-book-btn">
+                                    <a href="@Url.Action("Details", "Cars", new { area = "Web", id = car.Id })" class="btn-style-three">İncele</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+           
+        </div>
+    </div>
+</section>
+
+
+
+
+<!-- Booking Section -->
+
+
+
+
+
+<!-- Modern Services Section -->
+<section class="modern-services-section">
+    <div class="container">
+        <div class="services-header text-center mb-5">
+            <div class="services-badge">🚀 Hizmetlerimiz</div>
+            <h2 class="services-title">Premium Kiralama Deneyimi</h2>
+            <p class="services-subtitle">Her ihtiyaca uygun, güvenilir ve konforlu araç kiralama hizmetleri</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-car-side"></i>
+                </div>
+                <h3>Geniş Araç Filosu</h3>
+                <p>Ekonomik sınıftan premiuma, her bütçeye uygun araç seçenekleri</p>
+                <div class="service-features">
+                    <span class="feature-tag">Sedan</span>
+                    <span class="feature-tag">SUV</span>
+                    <span class="feature-tag">Lüks</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Güvenli Kiralama</h3>
+                <p>Tam sigorta, düzenli bakım ve 7/24 yol yardım hizmeti</p>
+                <div class="service-features">
+                    <span class="feature-tag">Sigorta</span>
+                    <span class="feature-tag">Bakım</span>
+                    <span class="feature-tag">Yardım</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>7/24 Destek</h3>
+                <p>Her an ulaşabileceğiniz profesyonel müşteri hizmetleri</p>
+                <div class="service-features">
+                    <span class="feature-tag">Canlı Destek</span>
+                    <span class="feature-tag">Acil Durum</span>
+                    <span class="feature-tag">Teknik Yardım</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3>Esnek Kiralama</h3>
+                <p>Günlük, haftalık, aylık veya uzun dönem kiralama seçenekleri</p>
+                <div class="service-features">
+                    <span class="feature-tag">Günlük</span>
+                    <span class="feature-tag">Haftalık</span>
+                    <span class="feature-tag">Aylık</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3>Şoförlü Hizmet</h3>
+                <p>Profesyonel şoförlerle konforlu ve güvenli ulaşım</p>
+                <div class="service-features">
+                    <span class="feature-tag">Profesyonel</span>
+                    <span class="feature-tag">Konforlu</span>
+                    <span class="feature-tag">Güvenli</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h3>Çoklu Şube</h3>
+                <p>Türkiye genelinde yaygın şube ağı ile her yerde hizmet</p>
+                <div class="service-features">
+                    <span class="feature-tag">Yaygın Ağ</span>
+                    <span class="feature-tag">Kolay Erişim</span>
+                    <span class="feature-tag">Hızlı Teslimat</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modern Contact & Footer Section -->
+<section class="modern-contact-section">
+    <div class="container">
+        <div class="contact-content">
+            <div class="contact-info">
+                <div class="contact-header">
+                    <div class="contact-badge">
+                        <i class="fas fa-phone-alt"></i>
+                        İletişim
+                    </div>
+                    <h3>Bizimle İletişime Geçin</h3>
+                    <p>Her türlü sorunuz için 7/24 hizmetinizdeyiz</p>
+                </div>
+
+                <div class="contact-items">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Adres</h4>
+                            <p>Düzce OPEN YAZILIM VE DONANIM<br>DESTEK HİZMETLERİ</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Telefon</h4>
+                            <a href="tel:+905443304930">0544 330 4930</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>E-posta</h4>
+                            <a href="mailto:tokyigityavuztok@gmail.com">tokyigityavuztok@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Çalışma Saatleri</h4>
+                            <p>7/24 Hizmet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-map">
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps?q=D%C3%BCzce%20OPEN%20YAZILIM%20VE%20DONANIM%20DESTEK%20H%C4%B0ZMETLER%C4%B0&output=embed"
+                            style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<style>
+    
+    .modern-reservations-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-reservations-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .modern-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .header-content {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .icon-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 2rem;
+    }
+    
+    .pulse-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 120px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+    
+    .main-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .main-icon i {
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    .section-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: white;
+        margin: 0 0 1rem 0;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.02em;
+    }
+    
+    .section-subtitle {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-weight: 400;
+    }
+    
+    .loading-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 3rem 0;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .modern-spinner {
+        text-align: center;
+    }
+    
+    .spinner-ring {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+    
+    .spinner-text {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    
+    /* === MODERN REZERVASYON KARTLARI === */
+    
+    .modern-reservations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .modern-reservation-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+    }
+    
+    .modern-reservation-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .modern-reservation-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+    }
+    
+    .modern-reservation-card:hover::before {
+        opacity: 1;
+    }
+    
+    .modern-card-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        padding: 2rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    
+    .modern-vehicle-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex: 1;
+    }
+    
+    .modern-vehicle-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .modern-vehicle-details h3 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        color: #1a202c;
+        line-height: 1.2;
+    }
+    
+    .modern-vehicle-plate {
+        font-size: 1rem;
+        color: #4a5568;
+        margin: 0;
+        font-weight: 600;
+        background: #e2e8f0;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        display: inline-block;
+        border: 1px solid #cbd5e0;
+    }
+    
+    .modern-status-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+    }
+    
+    .modern-status-badge {
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-status-badge::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .modern-status-badge:hover::before {
+        left: 100%;
+    }
+    
+    .modern-status-badge.bg-warning {
+        background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-info {
+        background: linear-gradient(135deg, #63b3ed 0%, #4299e1 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-success {
+        background: linear-gradient(135deg, #68d391 0%, #48bb78 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-danger {
+        background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-secondary {
+        background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .modern-status-icon {
+        font-size: 1.8rem;
+        opacity: 0.8;
+        color: #4a5568;
+    }
+    
+    .modern-card-body {
+        padding: 2rem;
+    }
+    
+    .modern-reservation-details {
+        margin-bottom: 2rem;
+    }
+    
+    .modern-detail-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .modern-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .modern-detail-item:hover {
+        background: #edf2f7;
+        transform: translateX(5px);
+    }
+    
+    .modern-detail-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .modern-detail-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    
+    .modern-detail-label {
+        font-size: 0.75rem;
+        color: #718096;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+    
+    .modern-detail-value {
+        font-size: 1rem;
+        color: #2d3748;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    
+    .modern-price-section {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        padding: 1.5rem;
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .modern-price-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .modern-price-label {
+        font-size: 0.8rem;
+        color: #718096;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .modern-price-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #2d3748;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .modern-reservation-id {
+        color: #a0aec0;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: rgba(160, 174, 192, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: 1px solid rgba(160, 174, 192, 0.2);
+    }
+    
+    .modern-card-footer {
+        background: #f8fafc;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+    }
+    
+    .modern-status-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        color: #4a5568;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    
+    .modern-status-message i {
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+    
+    /* === ANİMASYONLAR === */
+    
+    @@keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0;
+        }
+    }
+    
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* === RESPONSIVE TASARIM === */
+    
+    @@media (max-width: 768px) {
+        .modern-reservations-section {
+            padding: 2rem 0;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+        }
+        
+        .modern-reservations-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .modern-detail-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .modern-card-header {
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+        
+        .modern-status-section {
+            align-items: flex-start;
+        }
+        
+        .modern-price-section {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .main-icon {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .main-icon i {
+            font-size: 2rem;
+        }
+        
+        .pulse-ring {
+            width: 90px;
+            height: 90px;
+        }
+    }
+    
+    /* === YARDIMCI STİLLER === */
+    
+    .modern-reservations-section .container {
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* Marka kartları için hover efekti */
+    .single-brand-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .single-brand-item:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(220, 38, 38, 0.2);
+    }
+    
+    .single-brand-item .brand-image img {
+        transition: transform 0.3s ease;
+    }
+    
+    .single-brand-item:hover .brand-image img {
+        transform: scale(1.1);
+    }
+</style>
+
+<script>
+// Marka kartlarına tıklandığında araçlar sayfasına yönlendir
+function goToBrandCars(brand) {
+    const brandMappings = {
+        'Audi': 'Audi',
+        'BMW': 'BMW', 
+        'Tesla': 'Tesla',
+        'Mercedes-Benz': 'Mercedes-Benz',
+        'Volkswagen': 'Volkswagen'
+    };
+    
+    // Eşleşen markayı bul
+    const mappedBrand = brandMappings[brand];
+    if (mappedBrand) {
+        const url = '@Url.Action("Index", "Cars", new { area = "Web" })' + '?brand=' + encodeURIComponent(mappedBrand);
+        window.location.href = url;
+    }
+}
+
+// Sayfa yüklendiğinde ek işlemler
+document.addEventListener('DOMContentLoaded', function() {
+    // Marka kartlarına tıklanabilir görünüm ekle
+    const brandItems = document.querySelectorAll('.single-brand-item');
+    brandItems.forEach(item => {
+        item.style.cursor = 'pointer';
+    });
+});
+</script>
+
+

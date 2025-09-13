@@ -1,0 +1,454 @@
+﻿@model (RentCar.Web.Infrastructure.Repositories.VehicleHeadDto Head, System.Collections.Generic.IReadOnlyList<RentCar.Web.Infrastructure.Repositories.VehicleImageDto> Images, System.Collections.Generic.IReadOnlyList<RentCar.Web.Infrastructure.Repositories.VehicleDamageDto> Damages)
+
+@{
+    ViewData["Title"] = $"{Model.Head.Brand} {Model.Head.Model} - Detaylar";
+}
+
+<!-- Hero Section -->
+<section class="hero-details py-5 mb-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home", new { area = "Web" })">Ana Sayfa</a></li>
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Cars", new { area = "Web" })">Araçlar</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@Model.Head.Brand @Model.Head.Model</li>
+                    </ol>
+                </nav>
+                <h1 class="display-4 fw-bold text-white mb-3">@Model.Head.Brand @Model.Head.Model</h1>
+                <p class="lead text-white-50 mb-4">Mükemmel performans ve konfor bir arada</p>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="hero-car-icon">
+                    <i class="fas fa-car fa-4x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Sol: Araç Görseli -->
+            <div class="col-lg-6">
+                <div class="car-image-container">
+                    @{
+                        var coverImage = Model.Images?.FirstOrDefault(i => i.IsCover) ?? Model.Images?.FirstOrDefault();
+                        var imageUrl = coverImage?.PathOrUrl ?? "/images/default-car.jpg";
+                    }
+                    <img src="@imageUrl" alt="@($"{Model.Head.Brand} {Model.Head.Model}")" class="car-main-image">
+                    <div class="image-overlay">
+                        <div class="overlay-badge">
+                            <i class="fas fa-star text-warning"></i>
+                            <span>Premium</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Araç Bilgileri -->
+            <div class="col-lg-6">
+                <div class="car-info-card">
+                    <div class="car-header-info">
+                        <h2 class="car-title">@Model.Head.Brand @Model.Head.Model</h2>
+                        <div class="car-price-large">
+                            <span class="price-amount">₺@Model.Head.DailyPrice.ToString("N0")</span>
+                            <span class="price-period">/gün</span>
+                        </div>
+                    </div>
+
+                    <div class="car-specs-grid">
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="spec-content">
+                                <div class="spec-label">Vites</div>
+                                <div class="spec-value">@Model.Head.GearType</div>
+                            </div>
+                        </div>
+
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fas fa-gas-pump"></i>
+                            </div>
+                            <div class="spec-content">
+                                <div class="spec-label">Yakıt</div>
+                                <div class="spec-value">@Model.Head.FuelType</div>
+                            </div>
+                        </div>
+
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="spec-content">
+                                <div class="spec-label">Koltuk</div>
+                                <div class="spec-value">@Model.Head.Seats Kişi</div>
+                            </div>
+                        </div>
+
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="spec-content">
+                                <div class="spec-label">Şehir</div>
+                                <div class="spec-value">@Model.Head.City</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="car-description">
+                        <h5>Özellikler</h5>
+                        <p>Bu araç, modern teknoloji ve konforu bir araya getiriyor. Güvenli sürüş deneyimi ve ekonomik yakıt tüketimi ile öne çıkıyor.</p>
+                    </div>
+
+                    <div class="car-actions">
+                        <a href="@Url.Action("Index", "Cars", new { area = "Web" })" class="btn btn-outline-secondary btn-lg me-3">
+                            <i class="fas fa-arrow-left me-2"></i>Geri Dön
+                        </a>
+                        <a href="@Url.Action("Summary", "Reservations", new { area = "Web", vehicleId = Model.Head.Id })" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-check me-2"></i>Rezervasyon Yap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ek Bilgiler -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="additional-info-card">
+                    <h3 class="mb-4">Araç Hakkında Detaylı Bilgi</h3>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <p><strong>Araç:</strong> @Model.Head.Brand @Model.Head.Model (@Model.Head.Plate)</p>
+                            <p><strong>Şube:</strong> @Model.Head.BranchName - @Model.Head.City</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-section">
+                                <h5><i class="fas fa-cog me-2 text-primary"></i>Teknik Özellikler</h5>
+                                <ul class="info-list">
+                                    <li><strong>Koltuk Sayısı:</strong> @Model.Head.Seats</li>
+                                    <li><strong>Şehir:</strong> @Model.Head.City</li>
+                                    <li><strong>Günlük Fiyat:</strong> ₺@Model.Head.DailyPrice.ToString("N0")</li>
+                                    <li><strong>Durum:</strong> <span class="badge bg-success">Aktif</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Hero Details Section */
+    .hero-details {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 0 0 30px 30px;
+        margin: -1.5rem -1.5rem 2rem -1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-details::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .hero-details .breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 1rem;
+    }
+
+    .hero-details .breadcrumb-item a {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+
+    .hero-details .breadcrumb-item.active {
+        color: rgba(255,255,255,0.6);
+    }
+
+    .hero-details .breadcrumb-item + .breadcrumb-item::before {
+        color: rgba(255,255,255,0.6);
+    }
+
+    .hero-car-icon {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    /* Car Image Container */
+    .car-image-container {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    .car-main-image {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .car-image-container:hover .car-main-image {
+        transform: scale(1.02);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+    }
+
+    .overlay-badge {
+        background: rgba(255,255,255,0.9);
+        color: #2c3e50;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Car Info Card */
+    .car-info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        height: 100%;
+    }
+
+    .car-header-info {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .car-title {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .car-price-large {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+    .price-amount {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .price-period {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+
+    /* Car Specs Grid */
+    .car-specs-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .spec-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .spec-item:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .spec-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .spec-content {
+        flex: 1;
+    }
+
+    .spec-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .spec-value {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    /* Car Description */
+    .car-description {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 15px;
+    }
+
+    .car-description h5 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .car-description p {
+        color: #6c757d;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Car Actions */
+    .car-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .car-actions .btn {
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        padding: 0.875rem 1.5rem;
+    }
+
+    .car-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    /* Additional Info Card */
+    .additional-info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .additional-info-card h3 {
+        color: #2c3e50;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .info-section {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 15px;
+        height: 100%;
+    }
+
+    .info-section h5 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .info-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+        color: #6c757d;
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list li strong {
+        color: #2c3e50;
+        margin-right: 0.5rem;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .hero-details {
+            margin: -1rem -1rem 1.5rem -1rem;
+            padding: 2rem 1rem;
+        }
+
+        .hero-details h1 {
+            font-size: 2rem;
+        }
+
+        .car-specs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .car-actions {
+            flex-direction: column;
+        }
+
+        .car-actions .btn {
+            width: 100%;
+        }
+
+        .car-main-image {
+            height: 300px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .car-info-card {
+            padding: 1.5rem;
+        }
+
+        .additional-info-card {
+            padding: 1.5rem;
+        }
+
+        .price-amount {
+            font-size: 2rem;
+        }
+    }
+</style>

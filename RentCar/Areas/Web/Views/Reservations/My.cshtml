@@ -1,0 +1,1417 @@
+﻿@model List<RentCar.Web.Models.ReservationListItemVm>
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+}
+
+<!-- === MODERN REZERVASYONLARIM BÖLÜMÜ === -->
+<section class="modern-reservations-section">
+    <div class="container">
+        <div class="modern-header">
+            <div class="header-content">
+                <div class="icon-wrapper">
+                    <div class="pulse-ring"></div>
+                    <div class="main-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+                <h2 class="section-title">Rezervasyonlarım</h2>
+                <p class="section-subtitle">Aktif ve geçmiş rezervasyonlarınızı görüntüleyin</p>
+            </div>
+        </div>
+        
+        <!-- === REZERVASYON FİLTRELEME === -->
+        <div class="modern-filters">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-list"></i>
+                    Tümü
+                </button>
+                <button class="filter-btn" data-filter="active">
+                    <i class="fas fa-clock"></i>
+                    Aktif
+                </button>
+                <button class="filter-btn" data-filter="cancelled">
+                    <i class="fas fa-ban"></i>
+                    İptal Edilenler
+                </button>
+                <button class="filter-btn" data-filter="completed">
+                    <i class="fas fa-check-double"></i>
+                    Tamamlananlar
+                </button>
+            </div>
+            <div class="bulk-actions">
+                <button class="bulk-delete-btn" id="bulkDeleteBtn" style="display: none;">
+                    <i class="fas fa-trash-alt"></i>
+                    Seçilenleri Kaldır
+                </button>
+            </div>
+        </div>
+        
+        <div id="reservations-container">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>Henüz rezervasyonunuz bulunmuyor</h5>
+                        <p class="mb-0">Araç kiralama yaparak ilk rezervasyonunuzu oluşturun.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="modern-reservations-grid">
+                    @foreach (var r in Model)
+                    {
+                        <div class="modern-reservation-card" data-status="@r.Status.ToLower()" data-id="@r.Id">
+                            <!-- === SEÇİM CHECKBOX === -->
+                            <div class="card-selection">
+                                <input type="checkbox" class="reservation-checkbox" id="check-@r.Id" data-id="@r.Id">
+                                <label for="check-@r.Id" class="checkbox-label"></label>
+                            </div>
+                            
+                            <div class="modern-card-header">
+                                <div class="modern-vehicle-info">
+                                    <div class="modern-vehicle-icon">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <div class="modern-vehicle-details">
+                                        <h3 class="modern-vehicle-title">@r.VehicleTitle</h3>
+                                        <p class="modern-vehicle-plate">@r.Plate</p>
+                                    </div>
+                                </div>
+                                <div class="modern-status-section">
+                                    @{
+                                        var statusBadge = r.Status switch
+                                        {
+                                            "Pending" => "bg-warning",
+                                            "PendingApproval" => "bg-info", 
+                                            "Approved" => "bg-success",
+                                            "Rejected" => "bg-danger",
+                                            "Cancelled" => "bg-secondary",
+                                            "Completed" => "bg-primary",
+                                            _ => "bg-secondary"
+                                        };
+                                        
+                                        var statusText = r.Status switch
+                                        {
+                                            "Pending" => "Beklemede",
+                                            "PendingApproval" => "Admin Onayı Bekleniyor",
+                                            "Approved" => "Onaylandı",
+                                            "Rejected" => "Reddedildi",
+                                            "Cancelled" => "İptal Edildi",
+                                            "Completed" => "Tamamlandı",
+                                            _ => r.Status
+                                        };
+                                        
+                                        var statusIcon = r.Status switch
+                                        {
+                                            "Pending" => "fas fa-clock",
+                                            "PendingApproval" => "fas fa-hourglass-half",
+                                            "Approved" => "fas fa-check-circle",
+                                            "Rejected" => "fas fa-times-circle",
+                                            "Cancelled" => "fas fa-ban",
+                                            "Completed" => "fas fa-check-double",
+                                            _ => "fas fa-info-circle"
+                                        };
+                                    }
+                                    <span class="modern-status-badge @statusBadge">@statusText</span>
+                                    <div class="modern-status-icon">
+                                        <i class="@statusIcon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="modern-card-body">
+                                <div class="modern-reservation-details">
+                                    <div class="modern-detail-row">
+                                        <div class="modern-detail-item">
+                                            <div class="modern-detail-icon">
+                                                <i class="fas fa-calendar-alt"></i>
+                                            </div>
+                                            <div class="modern-detail-content">
+                                                <span class="modern-detail-label">Alış Tarihi</span>
+                                                <span class="modern-detail-value">@r.StartAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                            </div>
+                                        </div>
+                                        <div class="modern-detail-item">
+                                            <div class="modern-detail-icon">
+                                                <i class="fas fa-calendar-check"></i>
+                                            </div>
+                                            <div class="modern-detail-content">
+                                                <span class="modern-detail-label">Bırakış Tarihi</span>
+                                                <span class="modern-detail-value">@r.EndAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="modern-detail-row">
+                                        <div class="modern-detail-item">
+                                            <div class="modern-detail-icon">
+                                                <i class="fas fa-clock"></i>
+                                            </div>
+                                            <div class="modern-detail-content">
+                                                <span class="modern-detail-label">Süre</span>
+                                                <span class="modern-detail-value">@r.Days gün</span>
+                                            </div>
+                                        </div>
+                                        <div class="modern-detail-item">
+                                            <div class="modern-detail-icon">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </div>
+                                            <div class="modern-detail-content">
+                                                <span class="modern-detail-label">Şube</span>
+                                                <span class="modern-detail-value">@r.BranchName - @r.City</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="modern-price-section">
+                                    <div class="modern-price-info">
+                                        <span class="modern-price-label">Toplam Tutar</span>
+                                        <span class="modern-price-value">@r.Total.ToString("N2") ₺</span>
+                                    </div>
+                                    <div class="modern-reservation-id">
+                                        <small>ID: @r.Id</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="modern-card-footer">
+                                <div class="modern-status-message">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>
+                                        @(r.Status switch
+                                        {
+                                            "Pending" => "Ödeme bekleniyor",
+                                            "PendingApproval" => "Admin onayı bekleniyor",
+                                            "Approved" => "Rezervasyonunuz onaylandı",
+                                            "Rejected" => "Rezervasyonunuz reddedildi",
+                                            "Cancelled" => "Rezervasyon iptal edildi",
+                                            "Completed" => "Rezervasyon tamamlandı",
+                                            _ => "Durum bilgisi mevcut değil"
+                                        })
+                                    </span>
+                                </div>
+                                
+                                <!-- === KALDIRMA BUTONU === -->
+                                @if (r.Status == "Cancelled" || r.Status == "Rejected" || r.Status == "Completed")
+                                {
+                                    <div class="modern-action-buttons">
+                                        <button class="delete-reservation-btn" onclick="deleteReservation(@r.Id, '@r.VehicleTitle')">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Kaldır
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- === KALDIRMA ONAY MODALI === -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Rezervasyon Kaldırma
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu rezervasyonu kalıcı olarak kaldırmak istediğinizden emin misiniz?</p>
+                <div class="reservation-info">
+                    <strong>Araç:</strong> <span id="deleteVehicleTitle"></span><br>
+                    <strong>ID:</strong> <span id="deleteReservationId"></span>
+                </div>
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Bu işlem geri alınamaz!
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>İptal
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="fas fa-trash-alt me-2"></i>Evet, Kaldır
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* === TAMAMEN YENİ MODERN REZERVASYONLARIM STİLLERİ === */
+    
+    .modern-reservations-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+    }
+    
+    .modern-reservations-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .modern-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .header-content {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .icon-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 2rem;
+    }
+    
+    .pulse-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 120px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+    
+    .main-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .main-icon i {
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    .section-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: white;
+        margin: 0 0 1rem 0;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.02em;
+    }
+    
+    .section-subtitle {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-weight: 400;
+    }
+    
+    /* === MODERN REZERVASYON KARTLARI === */
+    
+    .modern-reservations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .modern-reservation-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+    }
+    
+    .modern-reservation-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .modern-reservation-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+    }
+    
+    .modern-reservation-card:hover::before {
+        opacity: 1;
+    }
+    
+    .modern-card-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    
+    .modern-vehicle-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex: 1;
+    }
+    
+    .modern-vehicle-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .modern-vehicle-details h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0 0 0.4rem 0;
+        color: #1a202c;
+        line-height: 1.2;
+    }
+    
+    .modern-vehicle-plate {
+        font-size: 0.9rem;
+        color: #4a5568;
+        margin: 0;
+        font-weight: 600;
+        background: #e2e8f0;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        display: inline-block;
+        border: 1px solid #cbd5e0;
+    }
+    
+    .modern-status-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+    }
+    
+    .modern-status-badge {
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-status-badge::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .modern-status-badge:hover::before {
+        left: 100%;
+    }
+    
+    .modern-status-badge.bg-warning {
+        background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-info {
+        background: linear-gradient(135deg, #63b3ed 0%, #4299e1 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-success {
+        background: linear-gradient(135deg, #68d391 0%, #48bb78 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-danger {
+        background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-secondary {
+        background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+        color: white;
+    }
+    
+    .modern-status-badge.bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .modern-status-icon {
+        font-size: 1.8rem;
+        opacity: 0.8;
+        color: #4a5568;
+    }
+    
+    .modern-card-body {
+        padding: 1.5rem;
+    }
+    
+    .modern-reservation-details {
+        margin-bottom: 2rem;
+    }
+    
+    .modern-detail-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .modern-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 14px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+        min-height: 80px;
+    }
+    
+    .modern-detail-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .modern-detail-item:hover {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        transform: translateY(-3px) translateX(3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e0;
+    }
+    
+    .modern-detail-item:hover::before {
+        opacity: 1;
+    }
+    
+    .modern-detail-icon {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .modern-detail-icon::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.6s ease;
+    }
+    
+    .modern-detail-item:hover .modern-detail-icon::before {
+        left: 100%;
+    }
+    
+    .modern-detail-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    
+    .modern-detail-label {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.4rem;
+        opacity: 0.8;
+        line-height: 1.2;
+    }
+    
+    .modern-detail-value {
+        font-size: 1rem;
+        color: #1e293b;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .modern-price-section {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        padding: 1.5rem;
+        border-radius: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .modern-price-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        opacity: 0.8;
+    }
+    
+    .modern-price-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .modern-price-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 0.5rem;
+        opacity: 0.8;
+    }
+    
+    .modern-price-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #1e293b;
+        text-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        letter-spacing: -0.02em;
+    }
+    
+    .modern-reservation-id {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        padding: 0.75rem 1.25rem;
+        border-radius: 25px;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .modern-reservation-id:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+        border-color: rgba(102, 126, 234, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .modern-card-footer {
+        background: #f8fafc;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+    }
+    
+    .modern-status-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        color: #4a5568;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    
+    .modern-status-message i {
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+    
+    /* === ANİMASYONLAR === */
+    
+    @@keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0;
+        }
+    }
+    
+    /* === RESPONSIVE TASARIM === */
+    
+    @@media (max-width: 768px) {
+        .modern-reservations-section {
+            padding: 2rem 0;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+        }
+        
+        .modern-reservations-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .modern-detail-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .modern-card-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .modern-status-section {
+            align-items: flex-start;
+        }
+        
+        .modern-price-section {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .modern-detail-item {
+            padding: 0.8rem;
+            min-height: 70px;
+        }
+        
+        .modern-detail-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+        
+        .modern-detail-label {
+            font-size: 0.7rem;
+        }
+        
+        .modern-detail-value {
+            font-size: 0.9rem;
+        }
+        
+        .main-icon {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .main-icon i {
+            font-size: 2rem;
+        }
+        
+        .pulse-ring {
+            width: 90px;
+            height: 90px;
+        }
+    }
+    
+    /* === YARDIMCI STİLLER === */
+    
+    .modern-reservations-section .container {
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* === FİLTRELEME STİLLERİ === */
+    
+    .modern-filters {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        z-index: 2;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .filter-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+    
+    .filter-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        transform: translateY(-2px);
+    }
+    
+    .filter-btn i {
+        font-size: 1rem;
+    }
+    
+    .bulk-actions {
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .bulk-delete-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 8px 25px rgba(229, 62, 62, 0.3);
+    }
+    
+    .bulk-delete-btn:hover {
+        background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(229, 62, 62, 0.4);
+    }
+    
+    /* === CHECKBOX STİLLERİ === */
+    
+    .card-selection {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 10;
+    }
+    
+    .reservation-checkbox {
+        display: none;
+    }
+    
+    .checkbox-label {
+        width: 24px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid #667eea;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .checkbox-label:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: scale(1.1);
+    }
+    
+    .reservation-checkbox:checked + .checkbox-label {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+    }
+    
+    .reservation-checkbox:checked + .checkbox-label::after {
+        content: '✓';
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+    }
+    
+    /* === KALDIRMA BUTONU STİLLERİ === */
+    
+    .modern-action-buttons {
+        margin-top: 1rem;
+        text-align: center;
+    }
+    
+    .delete-reservation-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+        color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+    }
+    
+    .delete-reservation-btn:hover {
+        background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(229, 62, 62, 0.4);
+    }
+    
+    .delete-reservation-btn i {
+        font-size: 0.9rem;
+    }
+    
+    /* === MODAL STİLLERİ === */
+    
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        border: none;
+        padding: 1.5rem 2rem;
+    }
+    
+    .modal-title {
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+    
+    .modal-body {
+        padding: 2rem;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+    
+    .reservation-info {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 12px;
+        margin: 1rem 0;
+        border-left: 4px solid #667eea;
+    }
+    
+    .modal-footer {
+        border: none;
+        padding: 1.5rem 2rem 2rem;
+        gap: 1rem;
+    }
+    
+    .modal-footer .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .modal-footer .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .modal-footer .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+    
+    .modal-footer .btn-danger {
+        background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+        color: white;
+        box-shadow: 0 8px 25px rgba(229, 62, 62, 0.3);
+    }
+    
+    .modal-footer .btn-danger:hover {
+        background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(229, 62, 62, 0.4);
+    }
+    
+    /* === BİLDİRİM STİLLERİ === */
+    
+    .notification {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-weight: 600;
+        z-index: 9999;
+        transform: translateX(100%);
+        opacity: 0;
+        transition: all 0.3s ease;
+        max-width: 400px;
+    }
+    
+    .notification.show {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    
+    .notification-success {
+        border-left: 4px solid #48bb78;
+        color: #2f855a;
+    }
+    
+    .notification-error {
+        border-left: 4px solid #f56565;
+        color: #c53030;
+    }
+    
+    .notification i {
+        font-size: 1.2rem;
+    }
+    
+    /* === FİLTRELEME SONUÇ BİLGİLERİ === */
+    
+    .filter-result-info {
+        margin-bottom: 2rem;
+    }
+    
+    .filter-info-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 25px;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .filter-info-badge i {
+        font-size: 1.1rem;
+        margin-right: 0.5rem;
+    }
+    
+    .filter-info-badge strong {
+        color: #fbbf24;
+        margin-left: 0.5rem;
+    }
+    
+    .filter-result-info .alert {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 20px;
+    }
+    
+    .filter-result-info .alert i {
+        color: #60a5fa;
+    }
+    
+    /* === RESPONSIVE TASARIM GÜNCELLEMELERİ === */
+    
+    @@media (max-width: 768px) {
+        .modern-filters {
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+        
+        .filter-buttons {
+            justify-content: center;
+        }
+        
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+        }
+        
+        .bulk-delete-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .card-selection {
+            top: 0.5rem;
+            left: 0.5rem;
+        }
+        
+        .checkbox-label {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            font-size: 1rem;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        .modal-footer .btn {
+            width: 100%;
+        }
+        
+        .notification {
+            right: 1rem;
+            left: 1rem;
+            max-width: none;
+        }
+    }
+</style>
+
+<script>
+    // === REZERVASYON FİLTRELEME ===
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const reservationCards = document.querySelectorAll('.modern-reservation-card');
+        const checkboxes = document.querySelectorAll('.reservation-checkbox');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        
+        // Filtreleme
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const filter = this.dataset.filter;
+                
+                // Aktif buton güncelle
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Kartları filtrele
+                reservationCards.forEach(card => {
+                    const status = card.dataset.status;
+                    let shouldShow = false;
+                    
+                    switch(filter) {
+                        case 'all':
+                            shouldShow = true;
+                            break;
+                        case 'active':
+                            // Aktif: Bekleyen, Admin onayı bekleyen ve Onaylanan
+                            shouldShow = ['pending', 'pendingapproval', 'approved'].includes(status);
+                            break;
+                        case 'cancelled':
+                            // İptal edilen: İptal edilen ve Reddedilen
+                            shouldShow = ['cancelled', 'rejected'].includes(status);
+                            break;
+                        case 'completed':
+                            // Tamamlanan: Sadece onaylanan
+                            shouldShow = ['approved'].includes(status);
+                            break;
+                        default:
+                            shouldShow = true;
+                    }
+                    
+                    if (shouldShow) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                // Checkbox'ları sıfırla
+                checkboxes.forEach(cb => cb.checked = false);
+                updateBulkDeleteButton();
+                
+                // Filtreleme sonucu bilgisi göster
+                showFilterResult(filter);
+            });
+        });
+        
+        // Checkbox değişikliklerini dinle
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateBulkDeleteButton);
+        });
+        
+        // Toplu silme butonunu güncelle
+        function updateBulkDeleteButton() {
+            const checkedBoxes = document.querySelectorAll('.reservation-checkbox:checked');
+            if (checkedBoxes.length > 0) {
+                bulkDeleteBtn.style.display = 'inline-flex';
+                bulkDeleteBtn.innerHTML = `<i class="fas fa-trash-alt"></i> ${checkedBoxes.length} Rezervasyonu Kaldır`;
+            } else {
+                bulkDeleteBtn.style.display = 'none';
+            }
+        }
+        
+        // Filtreleme sonucu bilgisini göster
+        function showFilterResult(filter) {
+            const visibleCards = document.querySelectorAll('.modern-reservation-card[style*="display: block"]');
+            const totalCards = document.querySelectorAll('.modern-reservation-card');
+            
+            // Mevcut bilgi mesajını kaldır
+            const existingInfo = document.querySelector('.filter-result-info');
+            if (existingInfo) {
+                existingInfo.remove();
+            }
+            
+            // Yeni bilgi mesajı oluştur
+            if (visibleCards.length === 0) {
+                const noResultMessage = document.createElement('div');
+                noResultMessage.className = 'filter-result-info text-center mt-4';
+                noResultMessage.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <h5>Bu kategoride rezervasyon bulunamadı</h5>
+                        <p class="mb-0">Seçilen filtreye uygun rezervasyon bulunmuyor.</p>
+                    </div>
+                `;
+                
+                // Mesajı filtreleme alanının altına ekle
+                const filtersContainer = document.querySelector('.modern-filters');
+                filtersContainer.parentNode.insertBefore(noResultMessage, filtersContainer.nextSibling);
+            } else {
+                const resultInfo = document.createElement('div');
+                resultInfo.className = 'filter-result-info text-center mt-3';
+                
+                let filterText = '';
+                switch(filter) {
+                    case 'all':
+                        filterText = 'Tüm rezervasyonlar';
+                        break;
+                    case 'active':
+                        filterText = 'Aktif rezervasyonlar (Bekleyen, Admin onayı bekleyen, Onaylanan)';
+                        break;
+                    case 'cancelled':
+                        filterText = 'İptal edilen rezervasyonlar (İptal edilen, Reddedilen)';
+                        break;
+                    case 'completed':
+                        filterText = 'Tamamlanan rezervasyonlar (Onaylanan)';
+                        break;
+                }
+                
+                resultInfo.innerHTML = `
+                    <div class="filter-info-badge">
+                        <i class="fas fa-filter me-2"></i>
+                        ${filterText}: <strong>${visibleCards.length}</strong> rezervasyon
+                    </div>
+                `;
+                
+                // Mesajı filtreleme alanının altına ekle
+                const filtersContainer = document.querySelector('.modern-filters');
+                filtersContainer.parentNode.insertBefore(resultInfo, filtersContainer.nextSibling);
+            }
+        }
+        
+        // Toplu silme
+        bulkDeleteBtn.addEventListener('click', function() {
+            const checkedBoxes = document.querySelectorAll('.reservation-checkbox:checked');
+            const ids = Array.from(checkedBoxes).map(cb => cb.dataset.id);
+            
+            if (confirm(`${ids.length} rezervasyonu kalıcı olarak kaldırmak istediğinizden emin misiniz?`)) {
+                bulkDeleteReservations(ids);
+            }
+        });
+        
+        // Sayfa yüklendiğinde varsayılan filtreleme sonucunu göster
+        showFilterResult('all');
+    });
+    
+    // === TEK REZERVASYON KALDIRMA ===
+    function deleteReservation(id, vehicleTitle) {
+        document.getElementById('deleteVehicleTitle').textContent = vehicleTitle;
+        document.getElementById('deleteReservationId').textContent = id;
+        
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+        
+        // Onay butonuna tıklama
+        document.getElementById('confirmDeleteBtn').onclick = function() {
+            performDeleteReservation(id);
+            modal.hide();
+        };
+    }
+    
+    // === REZERVASYON KALDIRMA API ÇAĞRISI ===
+    async function performDeleteReservation(id) {
+        try {
+            const response = await fetch(`/Web/Reservations/Delete/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            
+            if (response.ok) {
+                // Başarılı - kartı kaldır
+                const card = document.querySelector(`[data-id="${id}"]`);
+                if (card) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.8)';
+                    setTimeout(() => {
+                        card.remove();
+                        showNotification('Rezervasyon başarıyla kaldırıldı', 'success');
+                    }, 300);
+                }
+            } else {
+                const error = await response.text();
+                showNotification('Hata: ' + error, 'error');
+            }
+        } catch (error) {
+            showNotification('Bir hata oluştu: ' + error.message, 'error');
+        }
+    }
+    
+    // === TOPLU REZERVASYON KALDIRMA ===
+    async function bulkDeleteReservations(ids) {
+        try {
+            const response = await fetch('/Web/Reservations/BulkDelete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ids: ids })
+            });
+            
+            if (response.ok) {
+                // Başarılı - kartları kaldır
+                ids.forEach(id => {
+                    const card = document.querySelector(`[data-id="${id}"]`);
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.8)';
+                        setTimeout(() => card.remove(), 300);
+                    }
+                });
+                
+                showNotification(`${ids.length} rezervasyon başarıyla kaldırıldı`, 'success');
+                
+                // Checkbox'ları sıfırla
+                document.querySelectorAll('.reservation-checkbox').forEach(cb => cb.checked = false);
+                updateBulkDeleteButton();
+            } else {
+                const error = await response.text();
+                showNotification('Hata: ' + error, 'error');
+            }
+        } catch (error) {
+            showNotification('Bir hata oluştu: ' + error.message, 'error');
+        }
+    }
+    
+    // === BİLDİRİM GÖSTERME ===
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Animasyon
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        // Otomatik kaldır
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    // === CHECKBOX LABEL STİLLERİ ===
+    function updateBulkDeleteButton() {
+        const checkedBoxes = document.querySelectorAll('.reservation-checkbox:checked');
+        const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+        
+        if (checkedBoxes.length > 0) {
+            bulkDeleteBtn.style.display = 'inline-flex';
+            bulkDeleteBtn.innerHTML = `<i class="fas fa-trash-alt"></i> ${checkedBoxes.length} Rezervasyonu Kaldır`;
+        } else {
+            bulkDeleteBtn.style.display = 'none';
+        }
+    }
+</script>

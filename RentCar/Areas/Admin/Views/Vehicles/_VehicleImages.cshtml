@@ -1,0 +1,65 @@
+﻿@model RentCar.Areas.Admin.Models.VehicleEditVm
+@inject RentCar.Infrastructure.Repositories.Admin.IAdminVehicleRepository Repo
+
+@{
+    var images = await Repo.GetImagesAsync(Model.Id!.Value);
+}
+
+<form asp-area="Admin" asp-controller="Vehicles" asp-action="UploadImage" method="post" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="vehicleId" value="@Model.Id" />
+    <div class="col-md-6">
+        <label class="form-label">Dosya</label>
+        <input type="file" name="file" class="form-control" accept="image/*" required />
+    </div>
+    <div class="col-md-3 form-check mt-4">
+        <input class="form-check-input" type="checkbox" name="isCover" id="isCover">
+        <label class="form-check-label" for="isCover">Kapak olarak işaretle</label>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Yükle</button>
+    </div>
+</form>
+
+@if (!images.Any())
+{
+    <div class="alert alert-secondary">Henüz görsel yok.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var img in images)
+        {
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <img src="@img.PathOrUrl" class="card-img-top" alt="image" />
+                    <div class="card-body p-2">
+                        @if (img.IsCover)
+                        {
+                            <span class="badge bg-success">Kapak</span>
+                        }
+                        else
+                        {
+                            <form asp-area="Admin" asp-controller="Vehicles" asp-action="MakeCover" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="vehicleId" value="@Model.Id" />
+                                <input type="hidden" name="imageId" value="@img.Id" />
+                                <button class="btn btn-outline-success btn-sm">Kapak yap</button>
+                            </form>
+                        }
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex gap-2">
+                        <form asp-area="Admin" asp-controller="Vehicles" asp-action="DeleteImage" method="post"
+                              onsubmit="return confirm('Silinsin mi?')" class="ms-auto">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="vehicleId" value="@Model.Id" />
+                            <input type="hidden" name="imageId" value="@img.Id" />
+                            <input type="hidden" name="path" value="@img.PathOrUrl" />
+                            <button class="btn btn-outline-danger btn-sm">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,415 @@
+@{
+    ViewData["Title"] = "Müşteri Raporları";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">Müşteri Raporları</h4>
+                <div class="box-controls pull-right">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-primary" onclick="exportReport('pdf')">
+                            <i class="fa fa-file-pdf-o"></i> PDF
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="exportReport('excel')">
+                            <i class="fa fa-file-excel-o"></i> Excel
+                        </button>
+                        <button type="button" class="btn btn-outline-info" onclick="exportReport('csv')">
+                            <i class="fa fa-file-text-o"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="box-body">
+                <!-- Filtreler -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Müşteri Tipi</label>
+                        <select class="form-select" id="customerTypeFilter">
+                            <option value="">Tüm Müşteriler</option>
+                            <option value="new">Yeni Müşteriler</option>
+                            <option value="returning">Dönen Müşteriler</option>
+                            <option value="vip">VIP Müşteriler</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Şehir</label>
+                        <select class="form-select" id="cityFilter">
+                            <option value="">Tüm Şehirler</option>
+                            <option value="istanbul">İstanbul</option>
+                            <option value="ankara">Ankara</option>
+                            <option value="izmir">İzmir</option>
+                            <option value="bursa">Bursa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Kayıt Tarihi</label>
+                        <select class="form-select" id="registrationFilter">
+                            <option value="">Tüm Zamanlar</option>
+                            <option value="last7days">Son 7 Gün</option>
+                            <option value="last30days">Son 30 Gün</option>
+                            <option value="last3months">Son 3 Ay</option>
+                            <option value="last6months">Son 6 Ay</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-primary w-100" onclick="generateCustomerReport()">
+                            <i class="fa fa-search"></i> Rapor Oluştur
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Özet Kartları -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-primary mb-2">
+                                    <i class="fa fa-users fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="totalCustomers">0</h3>
+                                <p class="text-mute mb-0">Toplam Müşteri</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-success mb-2">
+                                    <i class="fa fa-user-plus fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="newCustomersThisMonth">0</h3>
+                                <p class="text-mute mb-0">Bu Ay Yeni</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-info mb-2">
+                                    <i class="fa fa-star fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="vipCustomers">0</h3>
+                                <p class="text-mute mb-0">VIP Müşteri</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="box pull-up">
+                            <div class="box-body text-center">
+                                <div class="text-warning mb-2">
+                                    <i class="fa fa-repeat fa-3x"></i>
+                                </div>
+                                <h3 class="text-dark mb-0" id="returningCustomerRate">0%</h3>
+                                <p class="text-mute mb-0">Dönen Müşteri Oranı</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafikler -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Müşteri Büyüme Trendi</h4>
+                            </div>
+                            <div class="box-body">
+                                <div id="customerGrowthChart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Şehir Bazında Müşteri Dağılımı</h4>
+                            </div>
+                            <div class="box-body">
+                                <div id="cityDistributionChart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Müşteri Segmentasyonu -->
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Müşteri Segmentasyonu</h4>
+                            </div>
+                            <div class="box-body">
+                                <div id="customerSegmentationChart" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">En Aktif Müşteriler</h4>
+                            </div>
+                            <div class="box-body">
+                                <div class="list-group" id="topCustomersList">
+                                    <div class="text-center text-muted py-4">
+                                        <i class="fa fa-users fa-2x mb-2"></i>
+                                        <br>Rapor oluşturmak için filtreleri seçin ve "Rapor Oluştur" butonuna tıklayın
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detay Tablosu -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="box">
+                            <div class="box-header">
+                                <h4 class="box-title">Müşteri Detay Raporu</h4>
+                            </div>
+                            <div class="box-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="customerTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Müşteri ID</th>
+                                                <th>Ad Soyad</th>
+                                                <th>E-posta</th>
+                                                <th>Telefon</th>
+                                                <th>Şehir</th>
+                                                <th>Kayıt Tarihi</th>
+                                                <th>Toplam Rezervasyon</th>
+                                                <th>Toplam Harcama</th>
+                                                <th>Durum</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="customerTableBody">
+                                            <tr>
+                                                <td colspan="9" class="text-center text-muted py-4">
+                                                    <i class="fa fa-users fa-2x mb-2"></i>
+                                                    <br>Rapor oluşturmak için filtreleri seçin ve "Rapor Oluştur" butonuna tıklayın
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function() {
+            // İlk raporu otomatik oluştur
+            generateCustomerReport();
+        });
+
+        function generateCustomerCharts(data) {
+            // Müşteri büyüme trendi grafiği
+            var growthOptions = {
+                series: [{
+                    name: 'Yeni Müşteriler',
+                    data: data.monthlyData.customerCount
+                }],
+                chart: {
+                    height: 400,
+                    type: 'line',
+                    toolbar: {
+                        show: false
+                    }
+                },
+                colors: ['#10b981'],
+                stroke: {
+                    curve: 'smooth',
+                    width: 3
+                },
+                xaxis: {
+                    categories: data.monthlyData.months
+                },
+                yaxis: {
+                    title: {
+                        text: 'Yeni Müşteri Sayısı'
+                    }
+                },
+                tooltip: {
+                    theme: 'light'
+                }
+            };
+
+            var growthChart = new ApexCharts(document.querySelector("#customerGrowthChart"), growthOptions);
+            growthChart.render();
+
+            // Şehir bazında dağılım grafiği
+            var cityOptions = {
+                series: data.cityDistribution.map(c => c.count),
+                chart: {
+                    width: '100%',
+                    type: 'pie',
+                    height: 400
+                },
+                labels: data.cityDistribution.map(c => c.city),
+                colors: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                legend: {
+                    position: 'bottom'
+                }
+            };
+
+            var cityChart = new ApexCharts(document.querySelector("#cityDistributionChart"), cityOptions);
+            cityChart.render();
+
+            // Müşteri segmentasyonu grafiği
+            var segmentationOptions = {
+                series: data.segmentation.map(s => s.count),
+                chart: {
+                    width: '100%',
+                    type: 'donut',
+                    height: 400
+                },
+                labels: data.segmentation.map(s => s.segment),
+                colors: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                legend: {
+                    position: 'bottom'
+                }
+            };
+
+            var segmentationChart = new ApexCharts(document.querySelector("#customerSegmentationChart"), segmentationOptions);
+            segmentationChart.render();
+        }
+
+        function generateCustomerReport() {
+            const customerType = document.getElementById('customerTypeFilter').value;
+            const city = document.getElementById('cityFilter').value;
+            const registration = document.getElementById('registrationFilter').value;
+
+            // Loading göster
+            showLoading();
+
+            // API çağrısı
+            $.ajax({
+                url: '/Admin/Reports/GetCustomerData',
+                type: 'GET',
+                data: {
+                    customerType: customerType,
+                    city: city,
+                    registrationPeriod: registration
+                },
+                success: function(data) {
+                    // Özet kartlarını güncelle
+                    updateSummaryCards(data.summary);
+                    
+                    // Grafikleri güncelle
+                    generateCustomerCharts(data);
+                    
+                    // En aktif müşterileri güncelle
+                    updateTopCustomers(data.topCustomers);
+                    
+                    // Detay tablosunu güncelle
+                    updateCustomerTable(data.customers);
+                    
+                    hideLoading();
+                },
+                error: function() {
+                    alert('Müşteri raporu oluşturulurken bir hata oluştu');
+                    hideLoading();
+                }
+            });
+        }
+
+        function updateSummaryCards(summary) {
+            document.getElementById('totalCustomers').textContent = summary.totalCustomers.toLocaleString();
+            document.getElementById('newCustomersThisMonth').textContent = summary.newCustomersThisMonth;
+            document.getElementById('vipCustomers').textContent = summary.vipCustomers;
+            document.getElementById('returningCustomerRate').textContent = summary.returningCustomerRate + '%';
+        }
+
+        function updateTopCustomers(topCustomers) {
+            const container = document.getElementById('topCustomersList');
+            
+            if (topCustomers && topCustomers.length > 0) {
+                container.innerHTML = '';
+                
+                topCustomers.forEach(function(customer) {
+                    const item = document.createElement('div');
+                    item.className = 'list-group-item d-flex justify-content-between align-items-center';
+                    item.innerHTML = `
+                        <div>
+                            <h6 class="mb-0">${customer.name}</h6>
+                            <small class="text-muted">${customer.city}</small>
+                        </div>
+                        <span class="badge badge-primary badge-pill">${customer.reservations} rezervasyon</span>
+                    `;
+                    container.appendChild(item);
+                });
+            } else {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fa fa-inbox fa-2x mb-2"></i>
+                        <br>Seçilen filtrelerde aktif müşteri bulunamadı
+                    </div>
+                `;
+            }
+        }
+
+        function updateCustomerTable(customers) {
+            const tbody = document.getElementById('customerTableBody');
+            
+            if (customers && customers.length > 0) {
+                tbody.innerHTML = '';
+                
+                customers.forEach(function(customer) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#C${customer.id.toString().padStart(3, '0')}</td>
+                        <td>${customer.name}</td>
+                        <td>${customer.email}</td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.city}</td>
+                        <td>${customer.registrationDate}</td>
+                        <td>${customer.totalReservations}</td>
+                        <td>₺${customer.totalSpending.toLocaleString()}</td>
+                        <td><span class="badge badge-${customer.totalReservations > 0 ? 'success' : 'warning'}">${customer.totalReservations > 0 ? 'Aktif' : 'Pasif'}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fa fa-inbox fa-2x mb-2"></i>
+                            <br>Seçilen filtrelerde müşteri bulunamadı
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showLoading() {
+            // Loading göstergesi ekle
+            const loadingHtml = `
+                <div class="text-center py-4">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary mb-2"></i>
+                    <br>Rapor yükleniyor...
+                </div>
+            `;
+            
+            document.getElementById('customerTableBody').innerHTML = loadingHtml;
+            document.getElementById('topCustomersList').innerHTML = loadingHtml;
+        }
+
+        function hideLoading() {
+            // Loading göstergesi kaldır
+        }
+
+        function exportReport(format) {
+            alert(`${format.toUpperCase()} formatında müşteri raporu indiriliyor...`);
+            // Burada export işlemi yapılacak
+        }
+    </script>
+}

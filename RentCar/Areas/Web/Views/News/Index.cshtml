@@ -1,0 +1,808 @@
+@{
+    ViewData["Title"] = "Haberler";
+}
+
+<!-- Hero Section -->
+<section class="hero-news py-5 mb-5">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <div class="news-badge mb-3">
+                    <span>GÜNCEL</span>
+                </div>
+                <h1 class="display-4 fw-bold text-white mb-4">Son Haberler</h1>
+                <p class="lead text-white-50">Otomotiv dünyasından en güncel gelişmeler ve araç kiralama ipuçları</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- News Content -->
+<section class="py-5">
+    <div class="container">
+        <!-- Featured News -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title mb-4">Öne Çıkan Haberler</h2>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <!-- News Card 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="news-card featured">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1549924231-f129b911e442?w=400&h=250&fit=crop&crop=center" alt="Kış Rotaları" class="img-fluid">
+                         <div class="news-category">BLOG</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>20 Mar, 2024</span>
+                        </div>
+                        <h3 class="news-title">Kış için 10 Rota</h3>
+                        <p class="news-excerpt">Karlı yollarda güvenli sürüş için önerilen rotalar ve araç kiralama ipuçları...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('kis-rotalari', 'Kış için 10 Rota', 'BLOG', '20 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Card 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="news-card featured">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=250&fit=crop&crop=center" alt="Güvenli Kiralama" class="img-fluid">
+                         <div class="news-category">SEYAHAT</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>20 Mar, 2024</span>
+                        </div>
+                        <h3 class="news-title">Güvenle Kiralama</h3>
+                        <p class="news-excerpt">Araç kiralarken dikkat edilmesi gereken güvenlik önlemleri ve kontroller...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('guvenli-kiralama', 'Güvenle Kiralama', 'SEYAHAT', '20 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Card 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="news-card featured">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=400&h=250&fit=crop&crop=center" alt="Doğru Araç Seçimi" class="img-fluid">
+                         <div class="news-category">İPUÇLARI</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>20 Mar, 2024</span>
+                        </div>
+                        <h3 class="news-title">Doğru Araç Nasıl Seçilir?</h3>
+                        <p class="news-excerpt">İhtiyacınıza uygun araç seçimi için dikkat edilmesi gereken kriterler...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('dogru-arac-secimi', 'Doğru Araç Nasıl Seçilir?', 'İPUÇLARI', '20 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest News -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title mb-4">En Son Haberler</h2>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- News Card 4 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="news-card">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop&crop=center" alt="Elektrikli Araçlar" class="img-fluid">
+                         <div class="news-category">TEKNOLOJİ</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>18 Mar, 2024</span>
+                        </div>
+                        <h4 class="news-title">Elektrikli Araçların Geleceği</h4>
+                        <p class="news-excerpt">Elektrikli araç teknolojisindeki son gelişmeler ve kiralama seçenekleri...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('elektrikli-araclar', 'Elektrikli Araçların Geleceği', 'TEKNOLOJİ', '18 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Card 5 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="news-card">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=250&fit=crop&crop=center" alt="Yolculuk" class="img-fluid">
+                         <div class="news-category">SEYAHAT</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>16 Mar, 2024</span>
+                        </div>
+                        <h4 class="news-title">Uzun Yolculuk İpuçları</h4>
+                        <p class="news-excerpt">Uzun araç yolculuklarında konfor ve güvenlik için öneriler...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('uzun-yolculuk', 'Uzun Yolculuk İpuçları', 'SEYAHAT', '16 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Card 6 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="news-card">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1486006920555-c77dcf18193c?w=400&h=250&fit=crop&crop=center" alt="Bakım" class="img-fluid">
+                         <div class="news-category">BAKIM</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>14 Mar, 2024</span>
+                        </div>
+                        <h4 class="news-title">Araç Bakım Rehberi</h4>
+                        <p class="news-excerpt">Kiralık araçlarda dikkat edilmesi gereken bakım kontrolleri...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('arac-bakim', 'Araç Bakım Rehberi', 'BAKIM', '14 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Card 7 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="news-card">
+                                         <div class="news-image">
+                         <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=250&fit=crop&crop=center" alt="Eko Sürüş" class="img-fluid">
+                         <div class="news-category">ÇEVRE</div>
+                     </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>12 Mar, 2024</span>
+                        </div>
+                        <h4 class="news-title">Eko Sürüş Teknikleri</h4>
+                        <p class="news-excerpt">Yakıt tasarrufu ve çevre dostu sürüş için ipuçları...</p>
+                        <a href="#" class="read-more" onclick="openNewsModal('eko-surus', 'Eko Sürüş Teknikleri', 'ÇEVRE', '12 Mar, 2024')">Devamını Oku <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Newsletter Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="newsletter-card">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h3 class="text-white mb-3">Haberlerden Haberdar Olun</h3>
+                            <p class="text-white-50 mb-0">En güncel otomotiv haberleri ve kiralama ipuçları için bültenimize abone olun.</p>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="newsletter-form">
+                                <div class="input-group">
+                                    <input type="email" class="form-control" placeholder="E-posta adresiniz">
+                                    <button class="btn btn-light" type="button">Abone Ol</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- News Modal Overlay -->
+<div class="news-modal-overlay" id="newsModalOverlay" onclick="closeNewsModal()"></div>
+
+<!-- News Modal -->
+<div class="news-modal" id="newsModal">
+    <div class="news-modal-header">
+        <div class="news-modal-meta">
+            <div class="news-modal-category" id="newsModalCategory"></div>
+            <div class="news-modal-date" id="newsModalDate"></div>
+        </div>
+        <button class="news-modal-close" onclick="closeNewsModal()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="news-modal-content">
+        <h2 class="news-modal-title" id="newsModalTitle"></h2>
+        <div class="news-modal-text" id="newsModalText"></div>
+    </div>
+</div>
+
+<style>
+    /* Hero News Section */
+    .hero-news {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-news::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .hero-news .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .news-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Section Title */
+    .section-title {
+        color: #1f2937;
+        font-weight: 700;
+        font-size: 2.5rem;
+        text-align: center;
+        position: relative;
+        margin-bottom: 3rem;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, #dc2626, #b91c1c);
+        border-radius: 2px;
+    }
+
+    /* News Cards */
+    .news-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: 1px solid #f3f4f6;
+    }
+
+    .news-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(220, 38, 38, 0.15);
+        border-color: #dc2626;
+    }
+
+    .news-card.featured {
+        border: 2px solid #dc2626;
+    }
+
+    .news-image {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .news-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .news-card:hover .news-image img {
+        transform: scale(1.05);
+    }
+
+    .news-category {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: #dc2626;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .news-content {
+        padding: 1.5rem;
+    }
+
+    .news-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .news-meta i {
+        color: #dc2626;
+    }
+
+    .news-title {
+        color: #1f2937;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .news-card.featured .news-title {
+        font-size: 1.4rem;
+    }
+
+    .news-excerpt {
+        color: #6b7280;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .read-more {
+        color: #dc2626;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .read-more:hover {
+        color: #b91c1c;
+        transform: translateX(5px);
+    }
+
+    /* Newsletter Card */
+    .newsletter-card {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: 0 20px 60px rgba(220, 38, 38, 0.2);
+    }
+
+    .newsletter-form .form-control {
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .newsletter-form .btn {
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .newsletter-form .btn:hover {
+        background: #f3f4f6;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .hero-news h1 {
+            font-size: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .newsletter-card {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .newsletter-form {
+            margin-top: 1.5rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .hero-news h1 {
+            font-size: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+        }
+
+            .news-card .news-content {
+        padding: 1rem;
+    }
+}
+
+/* News Modal Styles */
+.news-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+}
+
+.news-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.news-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.news-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    width: 90%;
+    max-width: 700px;
+    background: white;
+    border-radius: 20px;
+    padding: 0;
+    z-index: 10000;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 3px solid #dc2626;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.news-modal.active {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    visibility: visible;
+}
+
+.news-modal-header {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    padding: 2rem 2rem 1.5rem 2rem;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.news-modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.news-modal-meta {
+    position: relative;
+    z-index: 2;
+}
+
+.news-modal-category {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    margin-bottom: 1rem;
+}
+
+.news-modal-date {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.news-modal-date i {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+}
+
+.news-modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    font-size: 1.25rem;
+    color: white;
+    cursor: pointer;
+    padding: 0.75rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2;
+}
+
+.news-modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: scale(1.1);
+}
+
+.news-modal-content {
+    padding: 2.5rem;
+    background: white;
+}
+
+.news-modal-title {
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0 0 1.5rem 0;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-align: center;
+}
+
+.news-modal-text {
+    color: #334155;
+    line-height: 1.8;
+    font-size: 1.1rem;
+    background: #f8fafc;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+}
+
+.news-modal-text::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-radius: 0 2px 2px 0;
+}
+
+/* Responsive news modal */
+@@media (max-width: 768px) {
+    .news-modal {
+        width: 95%;
+        max-width: 600px;
+    }
+    
+    .news-modal-header {
+        padding: 1.5rem 1.5rem 1rem 1.5rem;
+    }
+    
+    .news-modal-content {
+        padding: 2rem;
+    }
+    
+    .news-modal-title {
+        font-size: 1.75rem;
+    }
+    
+    .news-modal-text {
+        padding: 1.5rem;
+        font-size: 1rem;
+    }
+}
+
+@@media (max-width: 576px) {
+    .news-modal {
+        width: 100%;
+        border-radius: 15px;
+        border-width: 2px;
+    }
+    
+    .news-modal-header {
+        padding: 1.25rem 1.25rem 0.75rem 1.25rem;
+    }
+    
+    .news-modal-content {
+        padding: 1.5rem;
+    }
+    
+    .news-modal-title {
+        font-size: 1.5rem;
+    }
+    
+    .news-modal-text {
+        padding: 1.25rem;
+        font-size: 0.95rem;
+    }
+    
+    .news-modal-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}
+
+.read-more.expanded {
+    color: #b91c1b;
+}
+
+.read-more.expanded i {
+    transform: rotate(90deg);
+}
+</style>
+
+<script>
+// Haber içerikleri veritabanı
+const newsContent = {
+    'kis-rotalari': {
+        title: 'Kış için 10 Rota',
+        category: 'BLOG',
+        date: '20 Mar, 2024',
+        content: `
+            <p>Karlı yollarda güvenli sürüş için önerilen rotalar ve araç kiralama ipuçları hakkında detaylı bilgi...</p>
+            <p>Kış aylarında araç kiralarken dikkat edilmesi gereken en önemli faktörlerden biri, kış lastiklerinin takılı olmasıdır. Karlı ve buzlu yollarda güvenli sürüş için mutlaka kış lastiği olan araçları tercih etmelisiniz.</p>
+            <p>Ayrıca, kış rotalarında seyahat ederken yanınızda mutlaka zincir bulundurmanız önerilir. Bazı yüksek rakımlı bölgelerde zincir takma zorunluluğu olabilir.</p>
+            <p>Kış rotalarında araç kiralarken, 4x4 veya SUV tipi araçları tercih etmek de güvenliğinizi artıracaktır. Bu araçlar kış koşullarında daha iyi performans gösterir.</p>
+        `
+    },
+    'guvenli-kiralama': {
+        title: 'Güvenle Kiralama',
+        category: 'SEYAHAT',
+        date: '20 Mar, 2024',
+        content: `
+            <p>Araç kiralarken dikkat edilmesi gereken güvenlik önlemleri ve kontroller hakkında detaylı bilgi...</p>
+            <p>Öncelikle, kiralama şirketinin güvenilir ve lisanslı olduğundan emin olun. Şirketin müşteri yorumlarını ve puanlarını kontrol edin. Ayrıca, şirketin sigorta kapsamını ve hangi durumlarda ek ücret alabileceğini öğrenin.</p>
+            <p>Araç teslim alınırken mutlaka detaylı bir kontrol yapın. Mevcut hasarları fotoğraflayın ve kiralama belgelerinde not ettirin. Yakıt seviyesini ve kilometre sayacını kaydedin.</p>
+            <p>Kiralama sözleşmesini dikkatlice okuyun. Özellikle sigorta kapsamı, ek ücretler ve iade koşulları konularına dikkat edin.</p>
+        `
+    },
+    'dogru-arac-secimi': {
+        title: 'Doğru Araç Nasıl Seçilir?',
+        category: 'İPUÇLARI',
+        date: '20 Mar, 2024',
+        content: `
+            <p>İhtiyacınıza uygun araç seçimi için dikkat edilmesi gereken kriterler hakkında detaylı bilgi...</p>
+            <p>Öncelikle seyahat amacınızı belirleyin. Şehir içi kullanım için kompakt araçlar, uzun yolculuklar için konforlu sedanlar, aile seyahatleri için geniş SUV'lar ideal olabilir.</p>
+            <p>Yolcu sayısı ve bagaj kapasitesi önemlidir. Kaç kişi seyahat edeceğinizi ve ne kadar bagaj taşıyacağınızı düşünün. Ayrıca, yakıt tüketimi ve sigorta maliyetlerini de hesaba katın.</p>
+            <p>Kiralama sürenizi de göz önünde bulundurun. Kısa süreli kiralamalarda lüks araçlar, uzun süreli kiralamalarda ise ekonomik araçlar daha mantıklı olabilir.</p>
+        `
+    },
+    'elektrikli-araclar': {
+        title: 'Elektrikli Araçların Geleceği',
+        category: 'TEKNOLOJİ',
+        date: '18 Mar, 2024',
+        content: `
+            <p>Elektrikli araç teknolojisindeki son gelişmeler ve kiralama seçenekleri hakkında detaylı bilgi...</p>
+            <p>Elektrikli araçlar, çevre dostu olmaları ve düşük yakıt maliyetleri nedeniyle giderek daha popüler hale geliyor. Kiralama sektöründe de elektrikli araç seçenekleri artıyor.</p>
+            <p>Elektrikli araç kiralarken dikkat edilmesi gereken en önemli konu şarj istasyonlarının konumudur. Seyahat rotanızda şarj istasyonlarının bulunduğundan emin olun.</p>
+            <p>Ayrıca, elektrikli araçların menzilini ve şarj süresini de göz önünde bulundurun. Uzun yolculuklar için hibrit araçlar daha uygun olabilir.</p>
+        `
+    },
+    'uzun-yolculuk': {
+        title: 'Uzun Yolculuk İpuçları',
+        category: 'SEYAHAT',
+        date: '16 Mar, 2024',
+        content: `
+            <p>Uzun araç yolculuklarında konfor ve güvenlik için öneriler hakkında detaylı bilgi...</p>
+            <p>Uzun yolculuklarda her 2-3 saatte bir mola vermek önemlidir. Bu molalar hem sürücünün dinlenmesini sağlar hem de araç kontrolü yapılmasına olanak tanır.</p>
+            <p>Yolculuk öncesi araç bakımını mutlaka yaptırın. Lastik basınçları, yağ seviyesi, fren sistemi ve aydınlatma sistemlerini kontrol edin.</p>
+            <p>Yanınızda acil durum kiti bulundurun. İlk yardım malzemeleri, yedek lastik, çekme halatı ve acil durum telefonları mutlaka bulunmalıdır.</p>
+        `
+    },
+    'arac-bakim': {
+        title: 'Araç Bakım Rehberi',
+        category: 'BAKIM',
+        date: '14 Mar, 2024',
+        content: `
+            <p>Kiralık araçlarda dikkat edilmesi gereken bakım kontrolleri hakkında detaylı bilgi...</p>
+            <p>Kiralık araç teslim alınırken mutlaka lastik durumunu kontrol edin. Lastiklerin aşınma durumu, basınçları ve yeterli diş derinliği olup olmadığını inceleyin.</p>
+            <p>Motor yağı seviyesini ve rengini kontrol edin. Yağ seviyesi düşükse veya rengi çok koyuysa, bu araç bakım gerektiriyor olabilir.</p>
+            <p>Fren sistemini test edin. Fren pedalının sertliği ve fren mesafesi normal olmalıdır. Ayrıca aydınlatma sistemlerinin de çalışır durumda olduğundan emin olun.</p>
+        `
+    },
+    'eko-surus': {
+        title: 'Eko Sürüş Teknikleri',
+        category: 'ÇEVRE',
+        date: '12 Mar, 2024',
+        content: `
+            <p>Yakıt tasarrufu ve çevre dostu sürüş için ipuçları hakkında detaylı bilgi...</p>
+            <p>Eko sürüşün temel prensiplerinden biri yumuşak hızlanma ve yavaşlamadır. Ani gaz ve fren hareketleri yakıt tüketimini artırır ve çevreye zarar verir.</p>
+            <p>Sabit hızda sürüş yapmak yakıt tasarrufu sağlar. Otobanlarda cruise control kullanarak sabit hızda seyahat edebilirsiniz. Ayrıca gereksiz yük taşımaktan kaçının.</p>
+            <p>Motor devrini çok yüksek tutmamaya özen gösterin. Vites değişimlerini zamanında yapın ve motoru zorlamayın. Bu hem yakıt tasarrufu sağlar hem de motor ömrünü uzatır.</p>
+        `
+    }
+};
+
+function openNewsModal(newsId, title, category, date) {
+    const news = newsContent[newsId];
+    if (!news) return;
+    
+    // Modal içeriğini doldur
+    document.getElementById('newsModalTitle').textContent = news.title;
+    document.getElementById('newsModalCategory').textContent = news.category;
+    document.getElementById('newsModalDate').innerHTML = `<i class="fas fa-calendar-alt"></i><span>${news.date}</span>`;
+    
+    // Tüm paragrafları birleştir ve tek paragraf yap
+    const paragraphs = news.content.match(/<p>(.*?)<\/p>/g);
+    if (paragraphs) {
+        const combinedText = paragraphs.map(p => p.replace(/<p>(.*?)<\/p>/, '$1')).join(' ');
+        document.getElementById('newsModalText').innerHTML = `<p>${combinedText}</p>`;
+    }
+    
+    // Modal'ı aç
+    document.getElementById('newsModalOverlay').classList.add('active');
+    document.getElementById('newsModal').classList.add('active');
+    
+    // Body scroll'u kapat
+    document.body.style.overflow = 'hidden';
+}
+
+function closeNewsModal() {
+    // Modal'ı kapat
+    document.getElementById('newsModalOverlay').classList.remove('active');
+    document.getElementById('newsModal').classList.remove('active');
+    
+    // Body scroll'u aç
+    document.body.style.overflow = 'auto';
+}
+
+// ESC tuşu ile kapatma
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeNewsModal();
+    }
+});
+
+// Sayfa yüklendiğinde
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scroll için CSS ekle
+    const style = document.createElement('style');
+    style.textContent = 'html { scroll-behavior: smooth; }';
+    document.head.appendChild(style);
+    
+    // Modal'ı başlangıçta gizle
+    const modal = document.getElementById('newsModal');
+    const overlay = document.getElementById('newsModalOverlay');
+    if (modal) modal.classList.remove('active');
+    if (overlay) overlay.classList.remove('active');
+});
+</script>

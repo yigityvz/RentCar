@@ -1,0 +1,923 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="box pull-up">
+            <div class="box-body">
+                <div class="d-flex align-items-center justify-content-between ">
+                <div>
+                        <p class="text-mute mb-0">Toplam Araç</p>
+                        <h3 class="text-dark mb-0 mt-1 fw-500" id="totalVehicles">@ViewBag.DashboardStats?.TotalVehicles</h3>
+                    </div>
+                    <div class="img-updown">
+                        <i class="fas fa-car fa-3x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="box pull-up">
+            <div class="box-body">
+                <div class="d-flex align-items-center justify-content-between">
+                <div>
+                        <p class="text-mute mb-0">Aktif Rezervasyon</p>
+                        <h3 class="text-dark mb-0 mt-1 fw-500" id="activeReservations">@ViewBag.DashboardStats?.ActiveReservations</h3>
+                    </div>
+                    <div class="img-updown">
+                        <i class="fas fa-calendar-check fa-3x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="box pull-up">
+            <div class="box-body">
+                <div class="d-flex align-items-center justify-content-between">
+                <div>
+                        <p class="text-mute mb-0">Toplam Müşteri</p>
+                        <h3 class="text-dark mb-0 mt-1 fw-500" id="totalCustomers">@ViewBag.DashboardStats?.TotalCustomers</h3>
+                    </div>
+                    <div class="img-updown">
+                        <i class="fas fa-users fa-3x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="box pull-up bg-primary">
+            <div class="box-body">
+                <div class="d-flex align-items-center justify-content-between">
+                <div>
+                        <p class="text-mute mb-0 text-white">Aylık Gelir</p>
+                        <h3 class="text-dark mb-0 mt-1 fw-500 text-white" id="monthlyRevenue">₺@ViewBag.DashboardStats?.MonthlyRevenue.ToString("N0")</h3>
+                    </div>
+                    <div class="img-updown">
+                        <i class="fas fa-money-bill-wave fa-3x text-white"></i>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="row">
+    <div class="col-xxl-8 col-lg-12 col-12">
+        <div class="box">
+            <div class="d-flex justify-content-between box-header">
+                <h4 class="box-title fw-600">Genel Gelir Analizi</h4>
+                <ul class="d-flex list-unstyled"> 
+                    <li><i class="fas fa-circle text-info f-12"></i> Rezervasyon</li>
+                    <li class="ms-2"><i class="fas fa-circle text-primary f-12"></i> Gelir</li>
+                </ul>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-lg-9 p-0">
+                        <div id="chart-Overall" class="me-20" style="height: 350px; width: 100%; min-height: 300px; position: relative; overflow: hidden;"></div>
+                    </div>
+                    <div class="col-lg-3 ps-0 align-self-center">
+                        <div class="row">
+                            <div class="col-xl-12">
+                                <div class="card pull-up">
+                                    <div class="card-body d-flex align-items-center p-3">
+                                        <div class="me-10">
+                                            <i class="fas fa-dollar-sign text-success f-16 rounded10 avatar avatar-lg bg-primary-light"></i>
+                                        </div>
+                                        <div class="d-flex flex-column flex-grow-1 fw-500">
+                                            <p class="text-mute m-0">Gelir</p>
+                                            <h5 class="fw-500 m-0" id="revenueCard">₺0</h5>
+                                        </div>
+                                        <div class="dropdown">
+                                            <a class="px-10 pt-5" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></a>
+                                            <div class="dropdown-menu dropdown-menu-end" style="">
+                                              <a class="dropdown-item" href="#">Günlük</a>
+                                              <a class="dropdown-item" href="#">Haftalık</a>
+                                              <a class="dropdown-item" href="#">Aylık</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-12">
+                                <div class="card pull-up">
+                                    <div class="card-body d-flex align-items-center p-3">
+                                        <div class="me-10">
+                                            <i class="fas fa-chart-line text-danger f-16 rounded10 avatar avatar-lg bg-primary-light"></i>
+                                        </div>
+                                        <div class="d-flex flex-column flex-grow-1 fw-500">
+                                            <p class="text-mute m-0">Gider</p>
+                                            <h5 class="fw-500 m-0" id="expenseCard">₺0</h5>
+                                        </div>
+                                        <div class="dropdown">
+                                            <a class="px-10 pt-5" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></a>
+                                            <div class="dropdown-menu dropdown-menu-end" style="">
+                                              <a class="dropdown-item" href="#">Günlük</a>
+                                              <a class="dropdown-item" href="#">Haftalık</a>
+                                              <a class="dropdown-item" href="#">Aylık</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-12">
+                                <div class="card pull-up m-0">
+                                    <div class="card-body d-flex align-items-center p-3">
+                                        <div class="me-10">
+                                            <i class="fas fa-chart-area text-primary f-16 rounded10 avatar avatar-lg bg-primary-light"></i>
+                                        </div>
+                                        <div class="d-flex flex-column flex-grow-1 fw-500">
+                                            <p class="text-mute m-0">Kar</p>
+                                            <h5 class="fw-500 m-0" id="profitCard">₺0</h5>
+                                        </div>
+                                        <div class="dropdown">
+                                            <a class="px-10 pt-5" href="#" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></a>
+                                            <div class="dropdown-menu dropdown-menu-end" style="">
+                                              <a class="dropdown-item" href="#">Günlük</a>
+                                              <a class="dropdown-item" href="#">Haftalık</a>
+                                              <a class="dropdown-item" href="#">Aylık</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-4 col-lg-6 col-12">
+        <div class="box overflow-hidden">
+            <div class="box-header with-border">
+                <h4 class="box-title">Haftalık Rezervasyon</h4>
+                <ul class="box-controls pull-right">
+                  <li class="dropdown">
+                    <a data-bs-toggle="dropdown" href="#" class="px-10 pt-1"><i class="fas fa-ellipsis-v fs-18"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <a class="dropdown-item" href="#"><i class="fas fa-download"></i> İçe Aktar</a>
+                      <a class="dropdown-item" href="#"><i class="fas fa-upload"></i> Dışa Aktar</a>
+                      <a class="dropdown-item" href="#"><i class="fas fa-print"></i> Yazdır</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Ayarlar</a>
+                    </div>
+                  </li>
+                </ul>
+            </div>
+            <div>
+                <div id="numberchart" style="height: 350px; width: 100%; min-height: 300px; position: relative; overflow: hidden;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-4 col-lg-6 col-12">
+        <div class="box overflow-hidden">
+            <div class="box-header with-border">
+                <h4 class="box-title">Aylık Rezervasyon Analizi</h4>
+                <ul class="box-controls pull-right">
+                  <li class="dropdown">
+                    <a data-bs-toggle="dropdown" href="#" class="px-10 pt-1"><i class="fas fa-ellipsis-v fs-18"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <a class="dropdown-item" href="#"><i class="fas fa-download"></i> İçe Aktar</a>
+                      <a class="dropdown-item" href="#"><i class="fas fa-upload"></i> Dışa Aktar</a>
+                      <a class="dropdown-item" href="#"><i class="fas fa-print"></i> Yazdır</a>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Ayarlar</a>
+                    </div>
+                  </li>
+                </ul>
+            </div>
+            <div class="box-body pt-0">
+                <div id="revenue-chart" style="height: 350px; width: 100%; min-height: 300px; position: relative; overflow: hidden;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xxl-8 col-lg-12 col-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">
+                    <i class="fas fa-clock text-warning me-2"></i>Bekleyen Rezervasyon Onayları
+                </h4>
+                <a href="@Url.Action("Pending", "Reservations", new { area = "Admin" })" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-list me-1"></i>Tümünü Gör
+                </a>
+            </div>
+            <div class="box-body">
+                <div id="pendingReservationsContainer">
+                    <!-- Bekleyen rezervasyonlar buraya yüklenecek -->
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                        <br>Rezervasyonlar yükleniyor...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">Son Rezervasyonlar</h4>
+                <div class="box-controls pull-right">
+                    <div class="lookup lookup-circle lookup-right">
+                        <input type="text" name="s" placeholder="Ara...">
+                    </div>
+                </div>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body no-padding">
+                <div class="table-responsive px-2">
+                  <table class="table table-hover mb-0" id="recentReservationsTable">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Rezervasyon ID</th>
+                            <th>Müşteri</th>
+                            <th>Tarih</th>
+                            <th>Araç</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Veriler JavaScript ile doldurulacak -->
+                    </tbody>
+                  </table>
+                </div>
+            </div>
+            <!-- /.box-body -->
+        </div>
+        <!-- /.box -->
+    </div>
+    <div class="col-xl-4">
+        <div class="box">
+            <div class="box-header with-border">
+                <h4 class="box-title">En Aktif Şubeler</h4>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body no-padding">
+                <div class="table-responsive px-2">
+                  <table class="table table-hover" id="activeBranchesTable">
+                    <thead>
+                        <tr class="border-bottom-primary">
+                            <th>Şube</th>
+                            <th>Rezervasyon</th>
+                            <th>Son Güncelleme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Veriler JavaScript ile doldurulacak -->
+                    </tbody>
+                  </table>
+                </div>
+            </div>
+            <!-- /.box-body -->
+        </div>
+        <!-- /.box -->
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Global chart variables
+        var overallChart, numberChart, revenueChart;
+
+        // Dashboard verilerini yükle
+        $(document).ready(function() {
+            loadDashboardData();
+            
+            // Window resize event listener
+            $(window).on('resize', function() {
+                setTimeout(function() {
+                    if (overallChart) overallChart.updateOptions({}, false, true);
+                    if (numberChart) numberChart.updateOptions({}, false, true);
+                    if (revenueChart) revenueChart.updateOptions({}, false, true);
+                }, 300);
+            });
+        });
+
+        function loadDashboardData() {
+            $.ajax({
+                url: '@Url.Action("GetDashboardData", "Dashboard", new { area = "Admin" })',
+                type: 'GET',
+                success: function(data) {
+                    // İstatistikleri güncelle
+                    $('#totalVehicles').text(data.stats.totalVehicles);
+                    $('#activeReservations').text(data.stats.activeReservations);
+                    $('#totalCustomers').text(data.stats.totalCustomers);
+                    $('#monthlyRevenue').text('₺' + data.stats.monthlyRevenue.toLocaleString());
+
+                    // Özet kartları güncelle
+                    $('#revenueCard').text('₺' + data.stats.monthlyRevenue.toLocaleString());
+                    $('#expenseCard').text('₺' + Math.round(data.stats.monthlyRevenue * 0.4).toLocaleString());
+                    $('#profitCard').text('₺' + Math.round(data.stats.monthlyRevenue * 0.6).toLocaleString());
+
+                    // Grafikleri oluştur
+                    generateCharts(data.charts);
+                    
+                    // Tabloları doldur
+                    populateRecentReservations(data.recentReservations);
+                    populateActiveBranches(data.activeBranches);
+                    
+                    // Bekleyen rezervasyonları doldur
+                    populatePendingReservations(data.pendingReservations);
+                },
+                error: function() {
+                    console.log('Dashboard verisi yüklenemedi');
+                    // Hata durumunda örnek verilerle grafikleri oluştur
+                    generateCharts({
+                        overallBalance: {
+                            series: [
+                                { name: "Rezervasyon", data: [0, 0, 0, 0, 0, 0, 0] },
+                                { name: "Gelir", data: [0, 0, 0, 0, 0, 0, 0] }
+                            ]
+                        },
+                        weeklyReservations: {
+                            series: [0, 0, 0, 0, 0, 0, 0]
+                        },
+                        vehicleCategories: {
+                            series: [],
+                            labels: []
+                        }
+                    });
+                }
+            });
+        }
+
+        function generateCharts(chartData) {
+            // Son 7 günün etiketleri
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toLocaleDateString('tr-TR', { weekday: 'short' }));
+            }
+
+            // Overall Balance Chart
+            var options = {
+                series: chartData.overallBalance.series,
+                chart: {
+                    height: 350,
+                    type: 'area',
+                    toolbar: {
+                        show: false
+                    },
+                    width: '100%',
+                    parentHeightOffset: 0,
+                    redrawOnParentResize: true,
+                    redrawOnWindowResize: true,
+                    animations: {
+                        enabled: false
+                    },
+                    zoom: {
+                        enabled: false
+                    },
+                    selection: {
+                        enabled: false
+                    }
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    curve: 'smooth',
+                    width: 3
+                },
+                colors: ['#3b82f6', '#10b981'],
+                xaxis: {
+                    categories: last7Days,
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                yaxis: {
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                tooltip: {
+                    theme: 'light'
+                },
+                legend: {
+                    position: 'top',
+                    horizontalAlign: 'right'
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shadeIntensity: 1,
+                        opacityFrom: 0.7,
+                        opacityTo: 0.2,
+                        stops: [0, 90, 100]
+                    }
+                },
+                responsive: [{
+                    breakpoint: 768,
+                    options: {
+                        chart: {
+                            height: 250
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }]
+            };
+
+            overallChart = new ApexCharts(document.querySelector("#chart-Overall"), options);
+            overallChart.render();
+
+            // Number Chart (Weekly Reservations)
+            var numberOptions = {
+                series: [{
+                    name: 'Rezervasyon',
+                    data: chartData.weeklyReservations.series
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 350,
+                    width: '100%',
+                    toolbar: {
+                        show: false
+                    },
+                    parentHeightOffset: 0,
+                    redrawOnParentResize: true,
+                    redrawOnWindowResize: true,
+                    animations: {
+                        enabled: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded',
+                        borderRadius: 6
+                    },
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                colors: ['#3b82f6'],
+                xaxis: {
+                    categories: last7Days,
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Rezervasyon Sayısı',
+                        style: {
+                            color: '#6b7280'
+                        }
+                    },
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                fill: {
+                    opacity: 1
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " rezervasyon"
+                        }
+                    }
+                },
+                responsive: [{
+                    breakpoint: 768,
+                    options: {
+                        chart: {
+                            height: 250
+                        },
+                        plotOptions: {
+                            bar: {
+                                columnWidth: '70%'
+                            }
+                        }
+                    }
+                }]
+            };
+
+            numberChart = new ApexCharts(document.querySelector("#numberchart"), numberOptions);
+            numberChart.render();
+
+            // Revenue Chart (Branch Reservations - Bar Chart)
+            var revenueOptions = {
+                series: [
+                    {
+                        name: 'Online Ticket',
+                        data: chartData.branchReservations.online
+                    },
+                    {
+                        name: 'Offline Ticket',
+                        data: chartData.branchReservations.offline
+                    }
+                ],
+                chart: {
+                    width: '100%',
+                    type: 'bar',
+                    height: 350,
+                    parentHeightOffset: 0,
+                    redrawOnParentResize: true,
+                    redrawOnWindowResize: true,
+                    animations: {
+                        enabled: true
+                    },
+                    toolbar: {
+                        show: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded'
+                    },
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                xaxis: {
+                    categories: chartData.branchReservations.months,
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Rezervasyon Sayısı',
+                        style: {
+                            color: '#6b7280'
+                        }
+                    },
+                    labels: {
+                        style: {
+                            colors: '#6b7280'
+                        }
+                    }
+                },
+                fill: {
+                    opacity: 1
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " rezervasyon"
+                        }
+                    }
+                },
+                colors: ['#3b82f6', '#10b981'],
+                responsive: [{
+                    breakpoint: 768,
+                    options: {
+                        chart: {
+                            height: 250
+                        },
+                        legend: {
+                            position: 'bottom'
+                        },
+                        plotOptions: {
+                            bar: {
+                                columnWidth: '70%'
+                            }
+                        }
+                    }
+                }, {
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            height: 200
+                        },
+                        legend: {
+                            position: 'bottom'
+                        },
+                        plotOptions: {
+                            bar: {
+                                columnWidth: '80%'
+                            }
+                        }
+                    }
+                }],
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        colors: '#6b7280'
+                    }
+                }
+            };
+
+            revenueChart = new ApexCharts(document.querySelector("#revenue-chart"), revenueOptions);
+            revenueChart.render();
+        }
+
+        function populateRecentReservations(reservations) {
+            const tbody = $('#recentReservationsTable tbody');
+            tbody.empty();
+            
+            if (reservations && reservations.length > 0) {
+                reservations.forEach((reservation, index) => {
+                    let statusClass, statusText;
+                    
+                    switch(reservation.status) {
+                        case 'Completed':
+                            statusClass = 'badge-success';
+                            statusText = 'Tamamlandı';
+                            break;
+                        case 'Paid':
+                            statusClass = 'badge-info';
+                            statusText = 'Onaylandı';
+                            break;
+                        case 'Pending':
+                            statusClass = 'badge-warning';
+                            statusText = 'Bekliyor';
+                            break;
+                        case 'Cancelled':
+                            statusClass = 'badge-danger';
+                            statusText = 'Reddedildi';
+                            break;
+                        default:
+                            statusClass = 'badge-secondary';
+                            statusText = reservation.status;
+                    }
+                    
+                    const row = `
+                        <tr>
+                            <td>${index + 1}.</td>
+                            <td>#${reservation.id}</td>
+                            <td>${reservation.customer}</td>
+                            <td>${reservation.date}</td>
+                            <td>${reservation.vehicle}</td>
+                            <td><span class="badge badge-pill ${statusClass}">${statusText}</span></td>
+                        </tr>
+                    `;
+                    tbody.append(row);
+                });
+            } else {
+                const noDataRow = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <br>Henüz rezervasyon bulunmuyor
+                        </td>
+                    </tr>
+                `;
+                tbody.append(noDataRow);
+            }
+        }
+
+        function populateActiveBranches(branches) {
+            const tbody = $('#activeBranchesTable tbody');
+            tbody.empty();
+            
+            if (branches && branches.length > 0) {
+                branches.forEach((branch, index) => {
+                    const row = `
+                        <tr>
+                            <td>${branch.name}</td>
+                            <td>${branch.reservations}</td>
+                            <td>${branch.lastUpdate}</td>
+                        </tr>
+                    `;
+                    tbody.append(row);
+                });
+            } else {
+                const noDataRow = `
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            <i class="fas fa-building fa-2x mb-2"></i>
+                            <br>Şube verisi bulunamadı
+                        </td>
+                    </tr>
+                `;
+                tbody.append(noDataRow);
+            }
+        }
+
+        function populatePendingReservations(reservations) {
+            const container = $('#pendingReservationsContainer');
+            
+            if (reservations && reservations.length > 0) {
+                let html = '<div class="row">';
+                
+                reservations.slice(0, 6).forEach((reservation, index) => {
+                    const startDate = new Date(reservation.startDate).toLocaleDateString('tr-TR');
+                    const endDate = new Date(reservation.endDate).toLocaleDateString('tr-TR');
+                    
+                    html += `
+                        <div class="col-xl-4 col-lg-6 col-md-12 mb-4">
+                            <div class="card h-100" style="min-height: 400px;">
+                                <div class="card-header bg-warning text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Rezervasyon #${reservation.id}
+                                    </h6>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-3">
+                                        <strong>Müşteri:</strong> ${reservation.customerName || 'Müşteri #' + reservation.customerId}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Araç:</strong> ${reservation.vehicleName || 'Araç bilgisi yok'}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Tarih:</strong> ${startDate} - ${endDate}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Fiyat:</strong> ₺${reservation.totalPrice?.toLocaleString() || '0'}
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-grid gap-2">
+                                            <button type="button" class="btn btn-success btn-sm" 
+                                                    onclick="approveReservation(${reservation.id})">
+                                                <i class="fas fa-check me-1"></i> Onayla
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" 
+                                                    onclick="rejectReservation(${reservation.id})">
+                                                <i class="fas fa-times me-1"></i> Reddet
+                                            </button>
+                                            <a href="/Admin/Reservations/Details/${reservation.id}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i> Detayları Gör
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                
+                if (reservations.length > 6) {
+                    html += `
+                        <div class="text-center mt-3">
+                            <div class="alert alert-info">
+                                <strong>${reservations.length - 6}</strong> rezervasyon daha bekliyor
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                container.html(html);
+            } else {
+                container.html(`
+                    <div class="text-center py-4">
+                        <div class="text-success mb-3">
+                            <i class="fas fa-check-circle fa-3x"></i>
+                        </div>
+                        <h5 class="text-success">Bekleyen onay bulunmuyor!</h5>
+                        <p class="text-muted">Tüm rezervasyonlar onaylandı veya reddedildi.</p>
+                    </div>
+                `);
+            }
+        }
+
+        function approveReservation(reservationId) {
+            if (confirm('Bu rezervasyonu onaylamak istediğinizden emin misiniz?')) {
+                $.ajax({
+                    url: '@Url.Action("Approve", "Reservations", new { area = "Admin" })',
+                    type: 'POST',
+                    data: { id: reservationId },
+                    success: function(response) {
+                        if (response.success) {
+                            // Başarı mesajı göster
+                            showSuccessMessage('Rezervasyon başarıyla onaylandı!');
+                            // Dashboard'ı yenile
+                            loadDashboardData();
+                        } else {
+                            showErrorMessage(response.message || 'Onaylama işlemi başarısız!');
+                        }
+                    },
+                    error: function() {
+                        showErrorMessage('Bir hata oluştu!');
+                    }
+                });
+            }
+        }
+
+        function rejectReservation(reservationId) {
+            if (confirm('Bu rezervasyonu reddetmek istediğinizden emin misiniz?')) {
+                $.ajax({
+                    url: '@Url.Action("Reject", "Reservations", new { area = "Admin" })',
+                    type: 'POST',
+                    data: { id: reservationId },
+                    success: function(response) {
+                        if (response.success) {
+                            // Başarı mesajı göster
+                            showSuccessMessage('Rezervasyon reddedildi!');
+                            // Dashboard'ı yenile
+                            loadDashboardData();
+                        } else {
+                            showErrorMessage(response.message || 'Reddetme işlemi başarısız!');
+                        }
+                    },
+                    error: function() {
+                        showErrorMessage('Bir hata oluştu!');
+                    }
+                });
+            }
+        }
+
+        function showSuccessMessage(message) {
+            // Bootstrap toast veya alert göster
+            const alertHtml = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Sayfanın üstüne ekle
+            $('.content').prepend(alertHtml);
+            
+            // 3 saniye sonra otomatik kaldır
+            setTimeout(() => {
+                $('.alert-success').fadeOut();
+            }, 3000);
+        }
+
+        function showErrorMessage(message) {
+            // Bootstrap toast veya alert göster
+            const alertHtml = `
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Sayfanın üstüne ekle
+            $('.content').prepend(alertHtml);
+            
+            // 3 saniye sonra otomatik kaldır
+            setTimeout(() => {
+                $('.alert-danger').fadeOut();
+            }, 3000);
+        }
+
+        // Tüm grafikler için ortak resize handler
+        function handleChartResize() {
+            if (overallChart) {
+                overallChart.updateOptions({
+                    chart: {
+                        width: '100%'
+                    }
+                });
+            }
+            if (numberChart) {
+                numberChart.updateOptions({
+                    chart: {
+                        width: '100%'
+                    }
+                });
+            }
+            if (revenueChart) {
+                revenueChart.updateOptions({
+                    chart: {
+                        width: '100%'
+                    }
+                });
+            }
+        }
+
+        // Debounced resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(handleChartResize, 250);
+        });
+
+        // Sayfa yüklendiğinde grafikleri yeniden boyutlandır
+        window.addEventListener('load', function() {
+            setTimeout(handleChartResize, 100);
+        });
+    </script>
+}

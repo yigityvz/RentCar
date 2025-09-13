@@ -1,0 +1,296 @@
+﻿@model RentCar.Areas.Admin.Models.VehicleEditVm
+
+<div class="row g-3">
+
+    <!-- Şube -->
+    <div class="col-md-6">
+        <label class="form-label">Şube</label>
+        <select class="form-select" asp-for="CurrentBranchId" asp-items="@(ViewBag.Branches)">
+            <option value="">Şube seçin</option>
+        </select>
+        <span asp-validation-for="CurrentBranchId" class="text-danger"></span>
+    </div>
+
+    <!-- Marka / Model -->
+    <div class="col-md-3">
+        <label class="form-label">Marka</label>
+        <input class="form-control" asp-for="Brand" />
+        <span asp-validation-for="Brand" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Model</label>
+        <input class="form-control" asp-for="Model" />
+        <span asp-validation-for="Model" class="text-danger"></span>
+    </div>
+
+    <!-- Yıl -->
+    <div class="col-md-2">
+        <label class="form-label">Yıl</label>
+        <input class="form-control" type="number" asp-for="Year" />
+        <span asp-validation-for="Year" class="text-danger"></span>
+    </div>
+
+    <!-- PLAKA (YENİ) -->
+    <div class="col-md-3">
+        <label class="form-label">Plaka</label>
+        <input class="form-control" asp-for="Plate" />
+        <span asp-validation-for="Plate" class="text-danger"></span>
+    </div>
+
+    <!-- Vites (Transmission -> GearType) -->
+    <div class="col-md-2">
+        <label class="form-label">Vites</label>
+        <select class="form-select" asp-for="GearType">
+            <option value="">Seçin</option>
+            <option>Otomatik</option>
+            <option>Manuel</option>
+        </select>
+        <span asp-validation-for="GearType" class="text-danger"></span>
+    </div>
+
+    <!-- Yakıt (Fuel -> FuelType) -->
+    <div class="col-md-2">
+        <label class="form-label">Yakıt</label>
+        <select class="form-select" asp-for="FuelType">
+            <option value="">Seçin</option>
+            <option>Benzin</option>
+            <option>Dizel</option>
+            <option>Hibrit</option>
+            <option>Elektrik</option>
+        </select>
+        <span asp-validation-for="FuelType" class="text-danger"></span>
+    </div>
+
+    <!-- Koltuk -->
+    <div class="col-md-2">
+        <label class="form-label">Koltuk</label>
+        <input class="form-control" type="number" asp-for="Seats" />
+        <span asp-validation-for="Seats" class="text-danger"></span>
+    </div>
+
+    <!-- Fiyat -->
+    <div class="col-md-2">
+        <label class="form-label">Günlük Fiyat</label>
+        <input class="form-control" type="number" step="0.01" asp-for="DailyPrice" />
+        <span asp-validation-for="DailyPrice" class="text-danger"></span>
+    </div>
+
+    <!-- Fotoğraf Yükleme -->
+    <div class="col-12">
+        <div class="box">
+            <div class="box-header">
+                <h4 class="box-title">Araç Fotoğrafları</h4>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Ana Fotoğraf</label>
+                            <div class="input-group">
+                                <input type="file" class="form-control" id="mainPhoto" name="mainPhoto" accept="image/*" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('mainPhoto').click()">
+                                    <i class="fa fa-upload"></i> Seç
+                                </button>
+                            </div>
+                            <small class="form-text text-muted">Ana fotoğraf olarak kullanılacak görsel</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Ek Fotoğraflar</label>
+                            <div class="input-group">
+                                <input type="file" class="form-control" id="additionalPhotos" name="additionalPhotos" accept="image/*" multiple />
+                                <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('additionalPhotos').click()">
+                                    <i class="fa fa-upload"></i> Seç
+                                </button>
+                            </div>
+                            <small class="form-text text-muted">Birden fazla fotoğraf seçebilirsiniz</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fotoğraf Önizleme -->
+                <div class="row mt-3" id="photoPreview">
+                    <div class="col-md-3 mb-3" id="mainPhotoPreview" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">Ana Fotoğraf</h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <img id="mainPhotoImg" class="img-fluid rounded" style="max-height: 150px; width: 100%; object-fit: cover;" />
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removeMainPhoto()">
+                                    <i class="fa fa-trash"></i> Kaldır
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" id="additionalPhotosPreview" style="display: none;">
+                        <h6>Ek Fotoğraflar</h6>
+                        <div class="row" id="additionalPhotosGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Durum -->
+    <div class="col-12 form-check ms-2">
+        <select class="form-select" asp-for="Status">
+            <option value="Active">Aktif</option>
+            <option value="Inactive">Pasif</option>
+            <option value="Servicing">Serviste</option>
+        </select>
+        <label class="form-label" asp-for="Status">Durum</label>
+    </div>
+
+</div>
+
+<script>
+    // Ana fotoğraf yükleme
+    document.getElementById('mainPhoto').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Dosya boyutu kontrolü (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Dosya boyutu 5MB\'dan küçük olmalıdır.');
+                this.value = '';
+                return;
+            }
+            
+            // Dosya tipi kontrolü
+            if (!file.type.startsWith('image/')) {
+                alert('Lütfen geçerli bir resim dosyası seçin.');
+                this.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('mainPhotoImg').src = e.target.result;
+                document.getElementById('mainPhotoPreview').style.display = 'block';
+            };
+            reader.onerror = function() {
+                alert('Dosya okunamadı. Lütfen tekrar deneyin.');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Ek fotoğraflar yükleme
+    document.getElementById('additionalPhotos').addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        const previewGrid = document.getElementById('additionalPhotosGrid');
+        previewGrid.innerHTML = '';
+        
+        files.forEach((file, index) => {
+            // Dosya boyutu kontrolü
+            if (file.size > 5 * 1024 * 1024) {
+                alert(`Dosya ${file.name} çok büyük. 5MB'dan küçük olmalıdır.`);
+                return;
+            }
+            
+            // Dosya tipi kontrolü
+            if (!file.type.startsWith('image/')) {
+                alert(`Dosya ${file.name} geçerli bir resim değil.`);
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const photoDiv = document.createElement('div');
+                photoDiv.className = 'col-md-3 mb-3';
+                photoDiv.innerHTML = `
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 120px; width: 100%; object-fit: cover;" />
+                            <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removePhoto(${index})">
+                                <i class="fa fa-trash"></i> Kaldır
+                            </button>
+                        </div>
+                    </div>
+                `;
+                previewGrid.appendChild(photoDiv);
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        if (files.length > 0) {
+            document.getElementById('additionalPhotosPreview').style.display = 'block';
+        }
+    });
+    
+    // Ana fotoğrafı kaldır
+    function removeMainPhoto() {
+        document.getElementById('mainPhoto').value = '';
+        document.getElementById('mainPhotoPreview').style.display = 'none';
+        document.getElementById('mainPhotoImg').src = '';
+    }
+    
+    // Ek fotoğrafı kaldır
+    function removePhoto(index) {
+        const input = document.getElementById('additionalPhotos');
+        const dt = new DataTransfer();
+        const files = Array.from(input.files);
+        
+        files.splice(index, 1);
+        files.forEach(file => dt.items.add(file));
+        
+        input.files = dt.files;
+        
+        // Preview'ı yenile
+        const event = new Event('change');
+        input.dispatchEvent(event);
+    }
+
+    // Ek fotoğraflar yükleme
+    document.getElementById('additionalPhotos').addEventListener('change', function(e) {
+        const files = e.target.files;
+        const container = document.getElementById('additionalPhotosGrid');
+        container.innerHTML = '';
+        
+        if (files.length > 0) {
+            document.getElementById('additionalPhotosPreview').style.display = 'block';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-3 mb-3';
+                    col.innerHTML = `
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 150px; width: 100%; object-fit: cover;" />
+                                <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removeAdditionalPhoto(this)">
+                                    <i class="fa fa-trash"></i> Kaldır
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(col);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+    });
+
+    // Ana fotoğraf kaldırma
+    function removeMainPhoto() {
+        document.getElementById('mainPhoto').value = '';
+        document.getElementById('mainPhotoPreview').style.display = 'none';
+        document.getElementById('mainPhotoImg').src = '';
+    }
+
+    // Ek fotoğraf kaldırma
+    function removeAdditionalPhoto(button) {
+        button.closest('.col-md-3').remove();
+        
+        // Eğer hiç fotoğraf kalmadıysa preview'ı gizle
+        if (document.getElementById('additionalPhotosGrid').children.length === 0) {
+            document.getElementById('additionalPhotosPreview').style.display = 'none';
+        }
+    }
+</script>

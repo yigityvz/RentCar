@@ -1,0 +1,274 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="content-header">
+    <div class="d-flex align-items-center">
+        <div class="mr-auto">
+            <h3 class="page-title">Dashboard</h3>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<section class="content">
+    <div class="row">
+        <!-- Toplam Araç Sayısı -->
+        <div class="col-xl-3 col-lg-6 col-12">
+            <div class="box">
+                <div class="box-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-15">
+                            <img src="~/admin/assets/images/svg-icon/color-svg/custom-1.svg" class="w-80" alt="">
+                        </div>
+                        <div class="d-flex flex-column flex-grow-1">
+                            <h4 class="mb-0 fw-600">@ViewBag.TotalVehicles</h4>
+                            <span class="text-fade">Toplam Araç</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Aktif Rezervasyonlar -->
+        <div class="col-xl-3 col-lg-6 col-12">
+            <div class="box">
+                <div class="box-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-15">
+                            <img src="~/admin/assets/images/svg-icon/color-svg/custom-2.svg" class="w-80" alt="">
+                        </div>
+                        <div class="d-flex flex-column flex-grow-1">
+                            <h4 class="mb-0 fw-600">@ViewBag.ActiveReservations</h4>
+                            <span class="text-fade">Aktif Rezervasyon</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Toplam Şube -->
+        <div class="col-xl-3 col-lg-6 col-12">
+            <div class="box">
+                <div class="box-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-15">
+                            <img src="~/admin/assets/images/svg-icon/color-svg/custom-3.svg" class="w-80" alt="">
+                        </div>
+                        <div class="d-flex flex-column flex-grow-1">
+                            <h4 class="mb-0 fw-600">@ViewBag.TotalBranches</h4>
+                            <span class="text-fade">Toplam Şube</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Aylık Gelir -->
+        <div class="col-xl-3 col-lg-6 col-12">
+            <div class="box">
+                <div class="box-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-15">
+                            <img src="~/admin/assets/images/svg-icon/color-svg/custom-4.svg" class="w-80" alt="">
+                        </div>
+                        <div class="d-flex flex-column flex-grow-1">
+                            <h4 class="mb-0 fw-600">₺@ViewBag.MonthlyRevenue</h4>
+                            <span class="text-fade">Aylık Gelir</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Son Rezervasyonlar -->
+        <div class="col-12">
+            <div class="box">
+                <div class="box-header">
+                    <h4 class="box-title">Son Rezervasyonlar</h4>
+                </div>
+                <div class="box-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Müşteri</th>
+                                    <th>Araç</th>
+                                    <th>Şube</th>
+                                    <th>Tarih</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (ViewBag.RecentReservations != null)
+                                {
+                                    foreach (var reservation in ViewBag.RecentReservations)
+                                    {
+                                        <tr>
+                                            <td>@reservation.CustomerName</td>
+                                            <td>@reservation.VehicleName</td>
+                                            <td>@reservation.BranchName</td>
+                                            <td>@reservation.StartDate.ToString("dd.MM.yyyy")</td>
+                                            <td>
+                                                <span class="badge badge-@(reservation.Status == "Active" ? "success" : "warning")">
+                                                    @reservation.Status
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-primary">Detay</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center">Henüz rezervasyon bulunmuyor</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Hızlı İşlemler -->
+        <div class="col-lg-6">
+            <div class="box">
+                <div class="box-header">
+                    <h4 class="box-title">Hızlı İşlemler</h4>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <a asp-area="Admin" asp-controller="Vehicles" asp-action="Create" class="btn btn-block btn-primary mb-10">
+                                <i class="fa fa-plus"></i> Yeni Araç Ekle
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-area="Admin" asp-controller="Branches" asp-action="Create" class="btn btn-block btn-success mb-10">
+                                <i class="fa fa-plus"></i> Yeni Şube Ekle
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="btn btn-block btn-info mb-10">
+                                <i class="fa fa-list"></i> Rezervasyonları Görüntüle
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/" class="btn btn-block btn-warning mb-10">
+                                <i class="fa fa-home"></i> Siteye Git
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sistem Durumu -->
+        <div class="col-lg-6">
+            <div class="box">
+                <div class="box-header">
+                    <h4 class="box-title">Sistem Durumu</h4>
+                </div>
+                <div class="box-body">
+                    <div class="d-flex align-items-center mb-15">
+                        <div class="me-10">
+                            <i class="fa fa-server text-success"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span>Veritabanı Bağlantısı</span>
+                            <span class="badge badge-success ml-10">Aktif</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-15">
+                        <div class="me-10">
+                            <i class="fa fa-credit-card text-success"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span>Ödeme Sistemi</span>
+                            <span class="badge badge-success ml-10">Aktif</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-15">
+                        <div class="me-10">
+                            <i class="fa fa-upload text-success"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span>Dosya Yükleme</span>
+                            <span class="badge badge-success ml-10">Aktif</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="me-10">
+                            <i class="fa fa-envelope text-success"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span>E-posta Sistemi</span>
+                            <span class="badge badge-success ml-10">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<style>
+    /* KPI kartları */
+    .kpi .kpi-icon {
+        width: 56px;
+        height: 56px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eef4ff;
+        overflow: hidden;
+    }
+
+        .kpi .kpi-icon img {
+            max-width: 34px;
+        }
+
+    /* Kutu ve tablo yeknesaklığı */
+    .box {
+        border-radius: 14px;
+    }
+
+    .table th, .table td {
+        vertical-align: middle;
+    }
+
+    /* Navbar küçük rozet */
+    .badge-xs {
+        font-size: .65rem;
+        padding: .15rem .35rem;
+        line-height: 1;
+    }
+
+    .rc-badge-pill {
+        position: absolute;
+        top: -4px;
+        right: -6px;
+    }
+
+    /* Gutter düzeltmeleri */
+    .row.g-3 {
+        --bs-gutter-x: 1rem;
+        --bs-gutter-y: 1rem;
+    }
+
+    /* Sidebar açık/kapalıyken kaymaların önüne geç */
+    body.sidebar-open .main-sidebar {
+        transform: translateX(0);
+    }
+</style>
